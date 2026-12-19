@@ -35,7 +35,7 @@ const COPYRIGHT_LINK = 've("div",G3t,[ve("a",{href:"' + ATK_REPO_URL + '",target
 const CONFIG_MINLEN_OLD = 'enforceMaxLength:!0,minLength:3,maxLength:16';
 const CONFIG_MINLEN_NEW = 'enforceMaxLength:!0,minLength:1,maxLength:16';
 const FONT_FIX = [
-  ['const Ze=(0,kp.debounce)(()=>{var e;W.value&&(W.value.style.fontSize=(h.deviceCount>3?20:28)+"px",UQt(W.value,{maxWidth:(null===(e=W.value.parentElement)||void 0===e?void 0:e.clientWidth)-32||0,maxFontSize:h.deviceCount>3?20:28,maxHeight:30}))},300);async function Qe(){', 'const Ze=()=>{var e;W.value&&(W.value.style.fontSize=(h.deviceCount>3?20:28)+"px",UQt(W.value,{maxWidth:(null===(e=W.value.parentElement)||void 0===e?void 0:e.clientWidth)-32||0,maxFontSize:h.deviceCount>3?20:28,maxHeight:30}))};async function Qe(){', 'const Ze=()=>{var e;W.value&&(W.value.style.fontSize=(h.deviceCount>3?20:28)+"px"'],
+  ['const Ze=(0,kp.debounce)(()=>{var e;W.value&&(W.value.style.fontSize=(h.deviceCount>3?20:28)+"px",UQt(W.value,{maxWidth:(null===(e=W.value.parentElement)||void 0===e?void 0:e.clientWidth)-32||0,maxFontSize:h.deviceCount>3?20:28,maxHeight:30}))},300);async function Qe(){', 'const Ze=()=>{var e;W.value&&(W.value.style.transition="none",W.value.style.fontSize=(h.deviceCount>3?20:28)+"px",UQt(W.value,{maxWidth:(null===(e=W.value.parentElement)||void 0===e?void 0:e.clientWidth)-32||0,maxFontSize:h.deviceCount>3?20:28,maxHeight:30}))};async function Qe(){', 'const Ze=()=>{var e;W.value&&(W.value.style.transition="none",W.value.style.fontSize=(h.deviceCount>3?20:28)+"px"'],
   ['ge(async()=>{R(),window.addEventListener("atk-via-json-cache-changed",R),await async function(){if(b.value||!f)return;', 'ge(async()=>{R(),Ze(),window.addEventListener("atk-via-json-cache-changed",R),await async function(){if(b.value||!f)return;', 'ge(async()=>{R(),Ze(),window.addEventListener("atk-via-json-cache-changed",R)'],
   ['}(),setTimeout(()=>{Ze()},300)}),be(()=>{window.removeEventListener("atk-via-json-cache-changed",R),$.value&&$.value.hide()})', '}()}),be(()=>{window.removeEventListener("atk-via-json-cache-changed",R),$.value&&$.value.hide()})', '}()}),be(()=>{window.removeEventListener("atk-via-json-cache-changed",R),$.value&&$.value.hide()})']
 ];
@@ -570,6 +570,7 @@ function transformUi(text) {
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes(CONFIG_MINLEN_OLD)) out = out.split(CONFIG_MINLEN_OLD).join(CONFIG_MINLEN_NEW);
+  if (out.includes('const Ze=()=>{var e;W.value&&(W.value.style.fontSize=')) out = out.split('const Ze=()=>{var e;W.value&&(W.value.style.fontSize=').join('const Ze=()=>{var e;W.value&&(W.value.style.transition="none",W.value.style.fontSize=');
   for (const [a, b, m] of UI_EXTRA) {
     if (m && out.includes(m)) continue;
     const cnt = out.split(a).length - 1;
