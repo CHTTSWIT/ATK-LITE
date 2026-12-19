@@ -29,6 +29,16 @@ const TASKS_ANCHOR = 'for(const o of e){const e=this.findDeviceForStoredId(o.dev
 const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceId).split("-")[0]:"";if(v&&i.has("v:"+v))continue;let dv=null;for(const x of t){if(!(C7e(x,o.deviceId)||(o.deviceType===Ho.KEYBOARD&&x.deviceType===Ho.KEYBOARD&&String(x.vendorId)===v)))continue;if(!dv)dv=x;if(x.deviceInfo&&x.deviceInfo.isOnline){dv=x;break}}if(dv&&!i.has(dv.endpointPath)){i.add(dv.endpointPath);if(v)i.add("v:"+v);n.push({device:dv,deviceId:_7e(dv),configs:[o]})}}';
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
+const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
+const COPYRIGHT_LINK_V1 = 've("div",G3t,[ve("a",{href:"' + ATK_REPO_URL + '",target:"_blank",rel:"noopener noreferrer",style:{color:"inherit",textDecoration:"underline",cursor:"pointer"},onClick:t=>{t.preventDefault(),window.open("' + ATK_REPO_URL + '")}},j("' + ATK_REPO_URL + '"),1)],1)';
+const COPYRIGHT_LINK = 've("div",G3t,[ve("a",{href:"' + ATK_REPO_URL + '",target:"_blank",rel:"noopener noreferrer",title:"' + ATK_REPO_URL + '",style:{color:"inherit",textDecoration:"underline",cursor:"pointer"},onClick:t=>{t.preventDefault(),window.open("' + ATK_REPO_URL + '")}},j("项目仓库"),1)],1)';
+const CONFIG_MINLEN_OLD = 'enforceMaxLength:!0,minLength:3,maxLength:16';
+const CONFIG_MINLEN_NEW = 'enforceMaxLength:!0,minLength:1,maxLength:16';
+const FONT_FIX = [
+  ['const Ze=(0,kp.debounce)(()=>{var e;W.value&&(W.value.style.fontSize=(h.deviceCount>3?20:28)+"px",UQt(W.value,{maxWidth:(null===(e=W.value.parentElement)||void 0===e?void 0:e.clientWidth)-32||0,maxFontSize:h.deviceCount>3?20:28,maxHeight:30}))},300);async function Qe(){', 'const Ze=()=>{var e;W.value&&(W.value.style.fontSize=(h.deviceCount>3?20:28)+"px",UQt(W.value,{maxWidth:(null===(e=W.value.parentElement)||void 0===e?void 0:e.clientWidth)-32||0,maxFontSize:h.deviceCount>3?20:28,maxHeight:30}))};async function Qe(){', 'const Ze=()=>{var e;W.value&&(W.value.style.fontSize=(h.deviceCount>3?20:28)+"px"'],
+  ['ge(async()=>{R(),window.addEventListener("atk-via-json-cache-changed",R),await async function(){if(b.value||!f)return;', 'ge(async()=>{R(),Ze(),window.addEventListener("atk-via-json-cache-changed",R),await async function(){if(b.value||!f)return;', 'ge(async()=>{R(),Ze(),window.addEventListener("atk-via-json-cache-changed",R)'],
+  ['}(),setTimeout(()=>{Ze()},300)}),be(()=>{window.removeEventListener("atk-via-json-cache-changed",R),$.value&&$.value.hide()})', '}()}),be(()=>{window.removeEventListener("atk-via-json-cache-changed",R),$.value&&$.value.hide()})', '}()}),be(()=>{window.removeEventListener("atk-via-json-cache-changed",R),$.value&&$.value.hide()})']
+];
 const UI_EXTRA = [
   ['EXt=async e=>Ud.get(`${Ra}/v1/exploration-center/external`,{headers:{"Accept-Language":e}}).then(e=>e.data).catch(e=>e.response.data)', 'EXt=async e=>null', 'EXt=async e=>null'],
   ['LXt=async e=>Ud.get(`${di}/v1/hub/home-ad/list`,{headers:{"Accept-Language":e}}).then(e=>e.data).catch(e=>{var t;return null==e||null===(t=e.response)||void 0===t?void 0:t.data})', 'LXt=async e=>null', 'LXt=async e=>null'],
@@ -81,7 +91,8 @@ const UI_EXTRA = [
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
     ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.0.0");', 'Ke=we(()=>"ATK-LITE V1.0.0")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
-  ['ve("div",G3t,j(m(t)("copyright")),1)', 've("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)', 'j("https://github.com/CHTTSWIT/ATK-LITE")']
+  ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'window.open("https://github.com/CHTTSWIT/ATK-LITE")'],
+  ...FONT_FIX
 ];
 const UI_ERRLOG_OLD = 've("div",W3t,[n.value?Ne("",!0):(Se(),pe("div",{key:0,class:"link",onClick:Qe},j(m(t)("errorLog")),1))])';
 const UI_BLOCKS = [
@@ -371,12 +382,13 @@ function uiExtraStatusOf(text) {
   const blockLeft = UI_BLOCKS.filter(b => !text.includes(b.prefix + b.tail)).length;
   const cutLeft = UI_CUTS.filter(c => text.includes(c.start)).length;
   const themeLeft = text.includes(UI_THEME_CLEAN_MARK) ? 0 : 1;
+  const minLenLeft = (text.includes(CONFIG_MINLEN_OLD) ? 1 : 0) + (text.includes(CONFIG_MINLEN_NEW) ? 0 : 1);
   let routes = 0;
   for (const re of UI_ROUTE_APIS) routes += (text.match(new RegExp(re.source, 'g')) || []).length;
   if (text.includes(UI_THEME_STUB_ROUTE)) routes += 1;
-  const left = anchorLeft + markerMissing + blockLeft + cutLeft + themeLeft;
+  const left = anchorLeft + markerMissing + blockLeft + cutLeft + themeLeft + minLenLeft;
   if (left === 0 && routes === 0) return 'patched';
-  if (anchorLeft === UI_EXTRA.length && markerMissing === markerNeed && blockLeft === UI_BLOCKS.length && cutLeft === UI_CUTS.length && themeLeft === 1 && routes === UI_ROUTE_APIS.length) return 'original';
+  if (anchorLeft === UI_EXTRA.length && markerMissing === markerNeed && blockLeft === UI_BLOCKS.length && cutLeft === UI_CUTS.length && themeLeft === 1 && minLenLeft === 2 && routes === UI_ROUTE_APIS.length) return 'original';
   return 'partial';
 }
 
@@ -555,6 +567,9 @@ function transformUi(text) {
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
   if (out.includes('Ke=we(()=>"ATK-LITE")')) out = out.split('Ke=we(()=>"ATK-LITE")').join('Ke=we(()=>"ATK-LITE V1.0.0")');
+  if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
+  if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
+  if (out.includes(CONFIG_MINLEN_OLD)) out = out.split(CONFIG_MINLEN_OLD).join(CONFIG_MINLEN_NEW);
   for (const [a, b, m] of UI_EXTRA) {
     if (m && out.includes(m)) continue;
     const cnt = out.split(a).length - 1;
