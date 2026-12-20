@@ -73,14 +73,16 @@ Download the following files from GitHub Releases:
 ### EXE Installer
 
 1. Run `ATK-LITE-Setup.exe`.
-2. Choose the installation directory. The default is `C:\Program Files\ATK-LITE`.
-3. Select components:
+2. Select the installer display language: `Simplified Chinese`, `Traditional Chinese`, or `English`.
+3. Confirm the untested language pack warning for the selected language.
+4. Choose the installation directory. The default is `C:\Program Files\ATK-LITE`.
+5. Select components:
    - `ATK-LITE Main Program`: required
    - `Simplified Chinese / Traditional Chinese / English`: built-in language packs, required
    - 7 optional language packs: unchecked by default, select as needed
    - `Launch at startup`: starts minimized to tray after Windows login, selected by default
    - `Create desktop shortcut`: selected by default
-4. Finish installation and launch ATK-LITE.
+6. Finish installation and launch ATK-LITE.
 
 ### One-Click Scripts
 
