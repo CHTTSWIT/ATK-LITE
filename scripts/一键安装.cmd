@@ -6,7 +6,9 @@ if errorlevel 1 (
   powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
   exit /b
 )
-if not defined ATK_HUB_DIR set "ATK_HUB_DIR=C:\Program Files\ATK HUB"
+if not defined ATK_HUB_DIR if exist "%ProgramFiles%\ATK-LITE\ATK-LITE.exe" set "ATK_HUB_DIR=%ProgramFiles%\ATK-LITE"
+if not defined ATK_HUB_DIR if exist "%ProgramFiles%\ATK HUB\ATK HUB.exe" set "ATK_HUB_DIR=%ProgramFiles%\ATK HUB"
+if not defined ATK_HUB_DIR set "ATK_HUB_DIR=%ProgramFiles%\ATK-LITE"
 set "NODE_EXE="
 if exist "%~dp0runtime\node.exe" set "NODE_EXE=%~dp0runtime\node.exe"
 if not defined NODE_EXE if exist "%ProgramFiles%\nodejs\node.exe" set "NODE_EXE=%ProgramFiles%\nodejs\node.exe"
@@ -29,7 +31,11 @@ if not "%RC%"=="0" (
   pause
   exit /b %RC%
 )
-if exist "%ATK_HUB_DIR%\ATK HUB.exe" powershell -NoProfile -WindowStyle Hidden -Command "Start-Process -FilePath '%ATK_HUB_DIR%\ATK HUB.exe'"
+if exist "%ATK_HUB_DIR%\ATK-LITE.exe" (
+  powershell -NoProfile -WindowStyle Hidden -Command "Start-Process -FilePath '%ATK_HUB_DIR%\ATK-LITE.exe'"
+) else if exist "%ATK_HUB_DIR%\ATK HUB.exe" (
+  powershell -NoProfile -WindowStyle Hidden -Command "Start-Process -FilePath '%ATK_HUB_DIR%\ATK HUB.exe'"
+)
 echo.
 echo 补丁安装完成。
 pause

@@ -5,7 +5,15 @@ const cp = require('child_process');
 
 const ROOT = __dirname;
 const BACKUP_DIR = path.join(ROOT, 'backup');
-const INSTALL_DIR = process.env.ATK_HUB_DIR || 'C:/Program Files/ATK HUB';
+function pickInstallDir() {
+  if (process.env.ATK_HUB_DIR) return process.env.ATK_HUB_DIR;
+  const pf = process.env.ProgramFiles || 'C:\\Program Files';
+  for (const d of [path.join(pf, 'ATK-LITE'), path.join(pf, 'ATK HUB')]) {
+    if (fs.existsSync(path.join(d, 'resources', 'app.asar')) || fs.existsSync(path.join(d, 'ATK-LITE.exe')) || fs.existsSync(path.join(d, 'ATK HUB.exe'))) return d;
+  }
+  return path.join(pf, 'ATK-LITE');
+}
+const INSTALL_DIR = pickInstallDir();
 const USERDATA_DIR = path.join(process.env.APPDATA || '', 'ATK-HUB');
 const CONFIG_PATH = path.join(USERDATA_DIR, 'config.json');
 const MAP_PATH = path.join(USERDATA_DIR, 'game-macro-map.json');
@@ -235,7 +243,10 @@ const MAIN_EXTRA = [
   ['async extractFileIcon(e){try{const n=await I.app.getFileIcon(e,{size:"normal"});return n&&!n.isEmpty()?`data:image/jpeg;base64,${n.resize({width:32,height:32}).toPNG().toString("base64")}`:null}catch(n){return console.error("提取图标失败:",n),null}}', 'async extractFileIcon(e){if(/\\.exe$/i.test(e)){try{const p=require("child_process").execFileSync("powershell.exe",["-NoProfile","-NonInteractive","-Command","Add-Type -AssemblyName System.Drawing; $i=[System.Drawing.Icon]::ExtractAssociatedIcon($env:ATK_ICON_PATH); if($i){$b=$i.ToBitmap(); $m=New-Object System.IO.MemoryStream; $b.Save($m,[System.Drawing.Imaging.ImageFormat]::Png); [Convert]::ToBase64String($m.ToArray())}"],{env:Object.assign({},process.env,{ATK_ICON_PATH:e}),encoding:"utf8",timeout:8e3,windowsHide:true}).trim();if(p&&p.length>100)return "data:image/png;base64,"+p}catch(r){}}try{const n=await I.app.getFileIcon(e,{size:"normal"});if(n&&!n.isEmpty())return "data:image/png;base64,"+n.resize({width:32,height:32}).toPNG().toString("base64")}catch(n){console.error("提取图标失败:",n)}return null}', 'ATK_ICON_PATH'],
   ['"/c","ATK HUB：驱动更新后重启系统"', '"/c","ATK-LITE：驱动更新后重启系统"', '"/c","ATK-LITE：驱动更新后重启系统"'],
   ['this.tray.setToolTip("ATK HUB")', 'this.tray.setToolTip("ATK-LITE")', 'this.tray.setToolTip("ATK-LITE")'],
-  ['this.tray.setToolTip(["ATK HUB",...s]', 'this.tray.setToolTip(["ATK-LITE",...s]', 'this.tray.setToolTip(["ATK-LITE",...s]']
+  ['this.tray.setToolTip(["ATK HUB",...s]', 'this.tray.setToolTip(["ATK-LITE",...s]', 'this.tray.setToolTip(["ATK-LITE",...s]'],
+  ['async enable(){this.service(["auto-launch","enable"]),this.deleteLegacyTask(),Me.info(Du,"Enabled via Windows service")}', 'async enable(){let s="";try{s=this.service(["status"],!0)}catch{}s==="installed"||this.service(["install","--app",I.app.getPath("exe"),"--start"]);this.service(["auto-launch","enable"]);this.service(["start"]);this.deleteLegacyTask();Me.info(Du,"Enabled via Windows service")}', 'this.service(["auto-launch","enable"]);this.service(["start"])'],
+  ['async isEnabled(){try{return this.service(["auto-launch","status"],!0)==="enabled"}catch{return!1}}', 'async isEnabled(){try{return this.service(["auto-launch","status"],!0)==="enabled"&&this.service(["status"],!0)==="installed"}catch{return!1}}', 'this.service(["auto-launch","status"],!0)==="enabled"&&this.service(["status"],!0)==="installed"'],
+  ['I.app.on("second-instance",(e,n)=>{if(exports.browserWindow&&!exports.browserWindow.isDestroyed()){', 'I.app.on("second-instance",(e,n)=>{if(n.includes("--hidden"))return;if(exports.browserWindow&&!exports.browserWindow.isDestroyed()){', 'second-instance",(e,n)=>{if(n.includes("--hidden"))return;']
 ];
 const MAIN_DROP_MODULES = ['@leafer-editor', '@leafer-in', '@leafer-ui', '@leafer', '@napi-rs', 'atk-game-helper', 'leafer-ui', 'music-rhythm-node', 'electron-as-wallpaper-atk'];
 const MAIN_DROP_UNPACKED = ['@napi-rs', 'atk-game-helper', 'music-rhythm-node', 'electron-as-wallpaper-atk'];
@@ -814,8 +825,22 @@ function applySettings() {
   fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2), 'utf8');
   console.log('[settings] startMinimized/closeMinimizeTray/configSchemeOsdEnabled/performanceMode -> true');
   if (fs.existsSync(SERVICE_EXE)) {
+    let appExe = path.join(INSTALL_DIR, 'ATK HUB.exe');
+    const liteExe = path.join(INSTALL_DIR, 'ATK-LITE.exe');
+    if (!fs.existsSync(appExe) && fs.existsSync(liteExe)) appExe = liteExe;
+    let st = '';
+    try {
+      const q = cp.spawnSync(SERVICE_EXE, ['status'], { encoding: 'utf8' });
+      st = String(q.stdout || '').trim();
+    } catch {}
+    if (st !== 'installed') {
+      const ins = cp.spawnSync(SERVICE_EXE, ['install', '--app', appExe, '--start'], { encoding: 'utf8' });
+      console.log('[autostart] install exit=' + ins.status + ' out=' + String(ins.stdout || '').trim() + ' err=' + String(ins.stderr || '').trim());
+    }
     const r = cp.spawnSync(SERVICE_EXE, ['auto-launch', 'enable'], { encoding: 'utf8' });
     console.log('[autostart] enable exit=' + r.status + ' out=' + String(r.stdout || '').trim() + ' err=' + String(r.stderr || '').trim());
+    const start = cp.spawnSync(SERVICE_EXE, ['start'], { encoding: 'utf8' });
+    console.log('[autostart] start exit=' + start.status + ' out=' + String(start.stdout || '').trim() + ' err=' + String(start.stderr || '').trim());
     const s = cp.spawnSync(SERVICE_EXE, ['auto-launch', 'status'], { encoding: 'utf8' });
     console.log('[autostart] status=' + String(s.stdout || '').trim());
   } else {
