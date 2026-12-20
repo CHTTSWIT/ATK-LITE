@@ -48,8 +48,8 @@ Download the following files from GitHub Releases:
 - Removed the shortcut settings entry and disabled global hotkey registration.
 - Changed the close-window behavior setting into a freely collapsible submenu.
 - Added custom UI scaling with six levels: 55, 65, 75, 85, 95, 100.
-- Adjusted the minimum window size limit to support manual drag-to-shrink resizing.
-- Updated the About page version to ATK-LITE V1.5.0 and made the repository link clickable.
+- Adjusted the minimum window size limit to support manual drag-to-shrink resizing and persist the window size and position.
+- Unified the About page and settings About entry as ATK-LITE, updated the version to ATK-LITE V1.5.0, and made the repository link clickable.
 
 ### Languages
 
