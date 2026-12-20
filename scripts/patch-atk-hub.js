@@ -39,7 +39,7 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
 const COPYRIGHT_LINK_V1 = 've("div",G3t,[ve("a",{href:"' + ATK_REPO_URL + '",target:"_blank",rel:"noopener noreferrer",style:{color:"inherit",textDecoration:"underline",cursor:"pointer"},onClick:t=>{t.preventDefault(),window.open("' + ATK_REPO_URL + '")}},j("' + ATK_REPO_URL + '"),1)],1)';
-const COPYRIGHT_LINK = 've("div",G3t,[ve("a",{href:"' + ATK_REPO_URL + '",target:"_blank",rel:"noopener noreferrer",title:"' + ATK_REPO_URL + '",style:{color:"inherit",textDecoration:"underline",cursor:"pointer"},onClick:t=>{t.preventDefault(),window.open("' + ATK_REPO_URL + '")}},j("项目仓库"),1)],1)';
+const COPYRIGHT_LINK = 've("div",G3t,[ve("a",{href:"' + ATK_REPO_URL + '",target:"_blank",rel:"noopener noreferrer",title:"' + ATK_REPO_URL + '",style:{color:"inherit",textDecoration:"underline",cursor:"pointer"},onClick:t=>{t.preventDefault(),window.open("' + ATK_REPO_URL + '")}},j(m(t)("atkLite.repoLink")),1)])';
 const CONFIG_MINLEN_OLD = 'enforceMaxLength:!0,minLength:3,maxLength:16';
 const CONFIG_MINLEN_NEW = 'enforceMaxLength:!0,minLength:1,maxLength:16';
 const FONT_FIX = [
@@ -91,16 +91,26 @@ const UI_EXTRA = [
   ['w=async(e=!0)=>{var t;const a=(await n.getAllLinkValues()).filter(e=>e.path!==c7e);null===(t=g.value)||void 0===t||t.open(a,e)}', 'w=async(e=!0)=>{var t;const a=(await n.getAllLinkValues()).filter(e=>e.path!==c7e),__atlIconSync={v:!1};await Promise.all(a.map(async e=>{if((!e.icon||2!==e.iconFix)&&e.path!=="default"){try{const r=await Zi("gameEngine_getAppInfo",{filePath:e.path});if(r&&r.success&&r.data&&r.data.icon){e.icon=r.data.icon,e.iconFix=2;await n.setApp(e.path,e);__atlIconSync.v=!0}}catch(q){}}}));__atlIconSync.v&&await u();null===(t=g.value)||void 0===t||t.open(a,e)}', '__atlIconSync'],
   ['return{path:e.path,name:e.name,modifyName:e.modifyName,icon:e.icon,extension:e.extension,devices:a}}', 'return{path:e.path,name:e.name,modifyName:e.modifyName,remark:(e.remark||"").trim()||((e.modifyName&&e.modifyName!==e.name&&e.modifyName!==e.name+".exe")?e.modifyName.trim():""),icon:e.icon,extension:e.extension,devices:a}}', 'remark:(e.remark||"").trim()||'],
   ['renameLinkedApp:async e=>{const t=(await n.getAllLinkValues()).filter(e=>e.path!==c7e).find(t=>t.path===e.path);t&&(t.modifyName=e.modifyName,await n.setApp(t.path,t))}', 'renameLinkedApp:async e=>{const t=(await n.getAllLinkValues()).filter(e=>e.path!==c7e).find(t=>t.path===e.path);if(t){const r=String(e.remark==null?"":e.remark).trim();t.remark=r,t.modifyName=r||void 0,await n.setApp(t.path,t)}}', 't.remark=r,t.modifyName=r||void 0'],
-  ['e.path!==m("default")&&m(r)===e.path?(Se(),Fe(bF,{key:0,modelValue:e.modifyName,"onUpdate:modelValue":t=>e.modifyName=t,placeholder:e.name,size:"small",style:{width:"100px"},onChange:t=>k(e)},null,8,["modelValue","onUpdate:modelValue","placeholder","onChange"])):(Se(),Fe(vE,{key:1,content:m(t)(e.modifyName||e.name),placement:"bottom","popper-class":"no-border-tooltip-shadow"},{default:Ee(()=>[Z(i,{text:e.modifyName||e.name,class:"max-w-[7em] overflow-hidden text-ellipsis whitespace-nowrap leading-relaxed"},null,8,["text"])]),_:2},1032,["content"])),e.path!==m("default")&&m(r)!==e.path?(Se(),Fe(Yn,{key:2,name:"v3-common-edit",class:"w-[12px] h-[12px] cursor-pointer",onClick:t=>(e=>{r.value=r.value===e?"":e})(e.path)},null,8,["onClick"])):Ne("",!0)', 'e.path!==m("default")&&m(r)===e.path?(Se(),Fe(bF,{key:0,modelValue:e.remark,"onUpdate:modelValue":t=>e.remark=t,placeholder:"输入备注名",size:"small",style:{width:"112px"},onChange:t=>k(e)},null,8,["modelValue","onUpdate:modelValue","placeholder","onChange"])):(Se(),Fe(vE,{key:1,content:m(t)(e.remark||e.name),placement:"bottom","popper-class":"no-border-tooltip-shadow"},{default:Ee(()=>[Z(i,{text:e.remark||e.name,class:"max-w-[6em] overflow-hidden text-ellipsis whitespace-nowrap leading-relaxed"},null,8,["text"])]),_:2},1032,["content"])),e.path!==m("default")&&m(r)!==e.path?(Se(),pe("button",{key:2,type:"button",title:"设置备注名",class:"shrink-0 rounded border border-[var(--color-border-primary-16)] px-1 py-0.5 text-[10px] leading-none text-[var(--color-text-hint-60)] hover:text-[var(--color-text-head-100)]",onClick:t=>(e=>{r.value=r.value===e?"":e})(e.path)},[ve("span",null,"备注")],8,["onClick"])):Ne("",!0)', 'placeholder:"输入备注名"'],
+  ['e.path!==m("default")&&m(r)===e.path?(Se(),Fe(bF,{key:0,modelValue:e.modifyName,"onUpdate:modelValue":t=>e.modifyName=t,placeholder:e.name,size:"small",style:{width:"100px"},onChange:t=>k(e)},null,8,["modelValue","onUpdate:modelValue","placeholder","onChange"])):(Se(),Fe(vE,{key:1,content:m(t)(e.modifyName||e.name),placement:"bottom","popper-class":"no-border-tooltip-shadow"},{default:Ee(()=>[Z(i,{text:e.modifyName||e.name,class:"max-w-[7em] overflow-hidden text-ellipsis whitespace-nowrap leading-relaxed"},null,8,["text"])]),_:2},1032,["content"])),e.path!==m("default")&&m(r)!==e.path?(Se(),Fe(Yn,{key:2,name:"v3-common-edit",class:"w-[12px] h-[12px] cursor-pointer",onClick:t=>(e=>{r.value=r.value===e?"":e})(e.path)},null,8,["onClick"])):Ne("",!0)', 'e.path!==m("default")&&m(r)===e.path?(Se(),Fe(bF,{key:0,modelValue:e.remark,"onUpdate:modelValue":t=>e.remark=t,placeholder:"输入备注名",size:"small",style:{width:"112px"},onChange:t=>k(e)},null,8,["modelValue","onUpdate:modelValue","placeholder","onChange"])):(Se(),Fe(vE,{key:1,content:m(t)(e.remark||e.name),placement:"bottom","popper-class":"no-border-tooltip-shadow"},{default:Ee(()=>[Z(i,{text:e.remark||e.name,class:"max-w-[6em] overflow-hidden text-ellipsis whitespace-nowrap leading-relaxed"},null,8,["text"])]),_:2},1032,["content"])),e.path!==m("default")&&m(r)!==e.path?(Se(),pe("button",{key:2,type:"button",title:"设置备注名",class:"shrink-0 rounded border border-[var(--color-border-primary-16)] px-1 py-0.5 text-[10px] leading-none text-[var(--color-text-hint-60)] hover:text-[var(--color-text-head-100)]",onClick:t=>(e=>{r.value=r.value===e?"":e})(e.path)},[ve("span",null,"备注")],8,["onClick"])):Ne("",!0)', 'm(t)("atkLite.remarkTitle")'],
   ['let c=e.length>0?e[0].name:T7e.t(Qn.default);if(e.length>0){const t=(await S7e.getAllLinkValues()).find(t=>t.path===e[0].path);t&&(c=t.modifyName||t.name)}', 'let c=e.length>0?e[0].name:T7e.t(Qn.default);if(e.length>0){const t=(await S7e.getAllLinkValues()).find(t=>t.path===e[0].path);t&&(c=(t.remark||"").trim()||((t.modifyName&&t.modifyName!==t.name&&t.modifyName!==t.name+".exe")?t.modifyName.trim():t.name))}', 'c=(t.remark||"").trim()||'],
   ['const Ct=async()=>{const e=await pt();U.value=Array.isArray(e)?e.slice(0,30):[]};return ge(async()=>{', 'const Ct=async()=>{const e=await pt();U.value=Array.isArray(e)?e.slice(0,30):[]};const __atlDStore=vRa(),__atlDList=we(()=>__atlDStore.devices.map((e,i)=>{const d=e.deviceInfo||{},k=_7e(e);return{key:k,uid:String(e.endpointPath||i),title:d.title||d.productName||k,sub:d.connectInfo&&d.connectInfo.tooltip?t(d.connectInfo.tooltip):(d.name||""),hidden:!!window.__atlIsDeviceHidden(k)}}));return ge(async()=>{', '__atlDList'],
-  ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', '设备隐藏管理'],
+  ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.0.0");', 'Ke=we(()=>"ATK-LITE V1.0.0")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.5.0");', 'Ke=we(()=>"ATK-LITE V1.5.0")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
-  ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'window.open("https://github.com/CHTTSWIT/ATK-LITE")'],
+  ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
+  ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
+  ['pe("div",n3t,[ve("div",null,[ve("div",i3t,j(m(t)("setting.taskbarBatteryEnabled")),1),ve("p",o3t,j(m(t)("setting.taskbarBatteryHint")),1)]),Z(Gd,', 'pe("div",n3t,[ve("div",null,[ve("div",i3t,j(m(t)("setting.taskbarBatteryEnabled")),1),ve("p",o3t,j(m(t)("setting.taskbarBatteryHint")),1)]),ve("span",{class:"atk-beta-badge",title:"Beta",style:{position:"absolute",top:"-16px",right:"0",padding:"1px 6px",borderRadius:"999px",fontSize:"10px",lineHeight:"14px",fontWeight:"600",letterSpacing:".3px",color:"#6366f1",background:"rgba(99,102,241,.12)",border:"1px solid rgba(99,102,241,.3)",pointerEvents:"none",userSelect:"none"}},"Beta"),Z(Gd,', 'class:"atk-beta-badge"'],
+  ['n.value?Ne("",!0):(Se(),Fe(v,{key:1,href:"#Notifications",onClick:a[3]||(a[3]=ni(e=>Ge("Notifications"),["prevent"]))},{default:Ee(()=>[Q(j(m(t)(m(li).notifications)),1)]),_:1})),', '/*atk-no-notify-nav*/Ne("",!0),', '/*atk-no-notify-nav*/'],
+  ['n.value?Ne("",!0):(Se(),pe("div",{key:6,class:"flex justify-between items-center cursor-pointer select-none rounded-[6px] -mx-1 px-1 py-2 hover:bg-[var(--color-background-button-8,rgba(255,255,255,0.06))]",onClick:it},[ve("span",C3t,j(m(t)(m(li).shortcutSettings)),1),Z(Yn,{class:"w-[16px] h-[16px] opacity-60",name:"arrow-right"})])),', '/*atk-no-shortcut-entry*/Ne("",!0),', '/*atk-no-shortcut-entry*/'],
+  ['n.value?Ne("",!0):(Se(),pe("section",b3t,[ve("div",w3t,j(m(t)("setting.windowCloseBehavior")),1),Z(Ane,', 'n.value?Ne("",!0):(Se(),ve("div",{class:"mt-[16px]"},[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),P.value.enable?(Se(),pe("div",T3t,[ve("span",null,j(m(t)("setting.lowChargeTips1")),1),Z(_,{modelValue:P.value.level,"onUpdate:modelValue":a[10]||(a[10]=e=>P.value.level=e),max:99,min:1,step:1,style:{width:"80px"}},{suffix:Ee(()=>[...a[28]||(a[28]=[Q(" %",-1)])]),_:1},8,["modelValue"]),ve("span",null,j(m(t)("setting.lowChargeTips2")),1)])):Ne("",!0)])),n.value?Ne("",!0):(Se(),pe("details",{key:4,class:"close-behavior",open:!0},[ve("summary",{class:"close-behavior__summary"},[ve("span",w3t,j(m(t)("setting.windowCloseBehavior")),1),ve("span",{class:"close-behavior__toggle","aria-hidden":"true"},"▾")]),Z(Ane,', 'class:"close-behavior__summary"'],
+  ['Z(nv,{"segment-options":me.value,"segment-value":m(M).theme,size:"small",onChange:ye},null,8,["segment-options","segment-value"])])])]),_:1}', 'Z(nv,{"segment-options":me.value,"segment-value":m(M).theme,size:"small",onChange:ye},null,8,["segment-options","segment-value"])])]),ve("div",{class:"mt-[16px] grid grid-cols-2 gap-4 w-full"},[ve("div",{class:"flex flex-col gap-2 w-full"},[ve("span",{class:"setting-label"},j(m(t)("atkLite.uiScaleTitle")),1),Z(nv,{"segment-options":[{"label":"55%",value:55},{"label":"65%",value:65},{"label":"75%",value:75},{"label":"85%",value:85},{"label":"95%",value:95},{"label":"100%",value:100}],"segment-value":__atlUiScale().value,size:"small",onChange:e=>window.__atlSetUiScale(e)},null,8,["segment-value"])])])]),_:1}', 'atkLite.uiScaleTitle'],
+  ['Z(G7,{id:"System",header:m(t)(m(li).system),blur:""}', 'Z(G7,{id:"System",header:"atkLite.systemTitle",blur:""}', 'Z(G7,{id:"System",header:"atkLite.systemTitle",blur:""}'],
   ...FONT_FIX
+];
+const UI_REMOVE_OPS = [
+  { marker: '/*atk-no-notify-card*/', start: 'n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications"', end: 'Z(G7,{id:"InterfaceSettings"' }
 ];
 const UI_ERRLOG_OLD = 've("div",W3t,[n.value?Ne("",!0):(Se(),pe("div",{key:0,class:"link",onClick:Qe},j(m(t)("errorLog")),1))])';
 const UI_BLOCKS = [
@@ -137,11 +147,331 @@ function applyUiThemeCleanup(text) {
 const UI_FILE_PATCHES = {
   'static/load-pc-script-page-BLL2u054.js': 'export var a=function(){},i=async function(){return null},n=async function(){},r=function(){},t="atk-pc-script-plugin-updated";\n'
 };
+const REQUIRED_LOCALES = ['zh-CN', 'zh-TW', 'en-us'];
+const ATK_LITE_I18N = {
+  'zh-CN': {
+    file: 'static/zh-CN-CJ5obsiw.js',
+    defaultLabel: '桌面',
+    messages: {
+      repoLink: "项目仓库",
+      uiScaleTitle: "UI缩放",
+      systemTitle: "系统",
+      remark: "备注",
+      remarkPlaceholder: "输入备注名",
+      remarkTitle: "设置备注名",
+      deviceHideTitle: "设备隐藏管理",
+      deviceHideDesc: "这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。",
+      deviceHideEmpty: "当前主页暂无设备",
+      defaultConfigName: "配置{id}",
+      profileNotFound: "本地配置不存在或已被删除",
+      deviceUnsupported: "设备不支持本地配置写入",
+      deviceWriteFailed: "设备写入配置失败",
+      configSwitchTitle: "游戏配置切换",
+      configApplied: "已应用本地配置：{name}"
+    }
+  },
+  'zh-TW': {
+    file: 'static/zh-TW-DuhGdDFq.js',
+    defaultLabel: '桌面',
+    messages: {
+      repoLink: "專案倉庫",
+      uiScaleTitle: "UI 縮放",
+      systemTitle: "系統",
+      remark: "備註",
+      remarkPlaceholder: "輸入備註名稱",
+      remarkTitle: "設定備註名稱",
+      deviceHideTitle: "裝置隱藏管理",
+      deviceHideDesc: "這裡讀取首頁上的全部裝置。開啟開關後，該裝置會在首頁和「關聯遊戲/應用程式」等頁面中隱藏，不影響裝置連線與自動切換。",
+      deviceHideEmpty: "目前首頁暫無裝置",
+      defaultConfigName: "配置{id}",
+      profileNotFound: "本地配置不存在或已被刪除",
+      deviceUnsupported: "裝置不支援本地配置寫入",
+      deviceWriteFailed: "裝置寫入配置失敗",
+      configSwitchTitle: "遊戲配置切換",
+      configApplied: "已套用本地配置：{name}"
+    }
+  },
+  'en-us': {
+    file: 'static/en-us-BKWcahuj.js',
+    defaultLabel: 'Desktop',
+    messages: {
+      repoLink: "Project Repository",
+      uiScaleTitle: "UI Scale",
+      systemTitle: "System",
+      remark: "Note",
+      remarkPlaceholder: "Enter note name",
+      remarkTitle: "Set note name",
+      deviceHideTitle: "Device Visibility",
+      deviceHideDesc: "Lists all devices on the Home page. When the switch is on, the device is hidden on the Home page, in Link Game/App, and on similar pages. Device connection and auto-switching are not affected.",
+      deviceHideEmpty: "No devices on the Home page",
+      defaultConfigName: "Config {id}",
+      profileNotFound: "Local configuration does not exist or has been deleted",
+      deviceUnsupported: "This device does not support writing local configurations",
+      deviceWriteFailed: "Failed to write configuration to device",
+      configSwitchTitle: "Game Config Switch",
+      configApplied: "Local configuration applied: {name}"
+    }
+  },
+  'ja-jp': {
+    file: 'static/ja-jp-D9zlUDoS.js',
+    defaultLabel: 'デスクトップ',
+    messages: {
+      repoLink: "プロジェクトリポジトリ",
+      uiScaleTitle: "UI スケール",
+      systemTitle: "システム",
+      remark: "メモ",
+      remarkPlaceholder: "メモ名を入力",
+      remarkTitle: "メモ名を設定",
+      deviceHideTitle: "デバイス非表示管理",
+      deviceHideDesc: "ここにはホームページ上のすべてのデバイスが表示されます。スイッチをオンにすると、そのデバイスはホームページや「ゲーム/アプリをリンク」などのページで非表示になります。デバイスの接続や自動切り替えには影響しません。",
+      deviceHideEmpty: "ホームページにデバイスはありません",
+      defaultConfigName: "設定{id}",
+      profileNotFound: "ローカル設定が存在しないか、削除されています",
+      deviceUnsupported: "このデバイスはローカル設定の書き込みに対応していません",
+      deviceWriteFailed: "デバイスへの設定書き込みに失敗しました",
+      configSwitchTitle: "ゲーム設定切り替え",
+      configApplied: "ローカル設定を適用しました：{name}"
+    }
+  },
+  'ko-KR': {
+    file: 'static/ko-KR-jB6vSTSg.js',
+    defaultLabel: '데스크톱',
+    messages: {
+      repoLink: "프로젝트 저장소",
+      uiScaleTitle: "UI 배율",
+      systemTitle: "시스템",
+      remark: "메모",
+      remarkPlaceholder: "메모 이름 입력",
+      remarkTitle: "메모 이름 설정",
+      deviceHideTitle: "기기 숨기기 관리",
+      deviceHideDesc: "여기에서 홈페이지의 모든 기기를 불러옵니다. 스위치를 켜면 해당 기기는 홈페이지와 ‘게임/앱 연결’ 등 페이지에서 숨겨지며 기기 연결 및 자동 전환에는 영향을 주지 않습니다.",
+      deviceHideEmpty: "현재 홈페이지에 기기가 없습니다",
+      defaultConfigName: "구성 {id}",
+      profileNotFound: "로컬 구성이 존재하지 않거나 삭제되었습니다",
+      deviceUnsupported: "이 기기는 로컬 구성 쓰기를 지원하지 않습니다",
+      deviceWriteFailed: "기기에 구성 쓰기 실패",
+      configSwitchTitle: "게임 구성 전환",
+      configApplied: "로컬 구성 적용됨: {name}"
+    }
+  },
+  'de-DE': {
+    file: 'static/de-DE-olnMdtV-.js',
+    defaultLabel: 'Desktop',
+    messages: {
+      repoLink: "Projekt-Repository",
+      uiScaleTitle: "UI-Skalierung",
+      systemTitle: "System",
+      remark: "Notiz",
+      remarkPlaceholder: "Notiznamen eingeben",
+      remarkTitle: "Notiznamen festlegen",
+      deviceHideTitle: "Gerätesichtbarkeit",
+      deviceHideDesc: "Hier werden alle Geräte der Startseite aufgelistet. Wenn der Schalter aktiviert ist, wird das Gerät auf der Startseite, in „Spiel/App verknüpfen“ und auf ähnlichen Seiten ausgeblendet. Geräteverbindung und automatische Umschaltung bleiben unberührt.",
+      deviceHideEmpty: "Keine Geräte auf der Startseite",
+      defaultConfigName: "Konfiguration {id}",
+      profileNotFound: "Lokale Konfiguration existiert nicht oder wurde gelöscht",
+      deviceUnsupported: "Dieses Gerät unterstützt das Schreiben lokaler Konfigurationen nicht",
+      deviceWriteFailed: "Konfiguration konnte nicht auf das Gerät geschrieben werden",
+      configSwitchTitle: "Spiel-Konfigurationswechsel",
+      configApplied: "Lokale Konfiguration angewendet: {name}"
+    }
+  },
+  'fr': {
+    file: 'static/fr-CKAVHcaG.js',
+    defaultLabel: 'Bureau',
+    messages: {
+      repoLink: "Dépôt du projet",
+      uiScaleTitle: "Échelle de l’interface",
+      systemTitle: "Système",
+      remark: "Note",
+      remarkPlaceholder: "Saisir le nom de la note",
+      remarkTitle: "Définir le nom de la note",
+      deviceHideTitle: "Visibilité des appareils",
+      deviceHideDesc: "Tous les appareils de la page d'accueil sont listés ici. Lorsque l'interrupteur est activé, l'appareil est masqué sur la page d'accueil, dans « Associer le jeu/application » et sur les pages similaires, sans affecter la connexion ni le basculement automatique.",
+      deviceHideEmpty: "Aucun appareil sur la page d'accueil",
+      defaultConfigName: "Configuration {id}",
+      profileNotFound: "La configuration locale n'existe pas ou a été supprimée",
+      deviceUnsupported: "Cet appareil ne prend pas en charge l'écriture de configurations locales",
+      deviceWriteFailed: "Échec de l'écriture de la configuration sur l'appareil",
+      configSwitchTitle: "Changement de configuration de jeu",
+      configApplied: "Configuration locale appliquée : {name}"
+    }
+  },
+  'pt-BR': {
+    file: 'static/pt-BR-C82oaoA0.js',
+    defaultLabel: 'Área de Trabalho',
+    messages: {
+      repoLink: "Repositório do projeto",
+      uiScaleTitle: "Escala da interface",
+      systemTitle: "Sistema",
+      remark: "Nota",
+      remarkPlaceholder: "Digite o nome da nota",
+      remarkTitle: "Definir nome da nota",
+      deviceHideTitle: "Visibilidade de dispositivos",
+      deviceHideDesc: "Todos os dispositivos da página inicial são listados aqui. Quando a chave é ativada, o dispositivo fica oculto na página inicial, em “Vincular Jogo/App” e em páginas semelhantes, sem afetar a conexão nem a troca automática.",
+      deviceHideEmpty: "Nenhum dispositivo na página inicial",
+      defaultConfigName: "Configuração {id}",
+      profileNotFound: "A configuração local não existe ou foi excluída",
+      deviceUnsupported: "Este dispositivo não suporta a gravação de configurações locais",
+      deviceWriteFailed: "Falha ao gravar a configuração no dispositivo",
+      configSwitchTitle: "Troca de Configuração de Jogo",
+      configApplied: "Configuração local aplicada: {name}"
+    }
+  },
+  'RU': {
+    file: 'static/RU-CZHyrCbL.js',
+    defaultLabel: 'Рабочий стол',
+    messages: {
+      repoLink: "Репозиторий проекта",
+      uiScaleTitle: "Масштаб интерфейса",
+      systemTitle: "Система",
+      remark: "Заметка",
+      remarkPlaceholder: "Введите название заметки",
+      remarkTitle: "Задать название заметки",
+      deviceHideTitle: "Управление видимостью устройств",
+      deviceHideDesc: "Здесь отображаются все устройства с главной страницы. При включении переключателя устройство скрывается на главной странице, в разделе «Привязать игру или приложение» и на подобных страницах, не влияя на подключение и автопереключение.",
+      deviceHideEmpty: "На главной странице нет устройств",
+      defaultConfigName: "Конфигурация {id}",
+      profileNotFound: "Локальная конфигурация не существует или удалена",
+      deviceUnsupported: "Устройство не поддерживает запись локальных конфигураций",
+      deviceWriteFailed: "Не удалось записать конфигурацию на устройство",
+      configSwitchTitle: "Переключение игровой конфигурации",
+      configApplied: "Локальная конфигурация применена: {name}"
+    }
+  },
+  'tr-TR': {
+    file: 'static/tr-TR-I1Cq1Ucj.js',
+    defaultLabel: 'Masaüstü',
+    messages: {
+      repoLink: "Proje Deposu",
+      uiScaleTitle: "Arayüz Ölçeği",
+      systemTitle: "Sistem",
+      remark: "Not",
+      remarkPlaceholder: "Not adını girin",
+      remarkTitle: "Not adını ayarla",
+      deviceHideTitle: "Cihaz Görünürlüğü",
+      deviceHideDesc: "Burada ana sayfadaki tüm cihazlar listelenir. Anahtar açıldığında cihaz ana sayfada, ‘Oyun/uygulama ilişkilendir’ ve benzeri sayfalarda gizlenir; cihaz bağlantısı ve otomatik geçiş etkilenmez.",
+      deviceHideEmpty: "Ana sayfada cihaz yok",
+      defaultConfigName: "Yapılandırma {id}",
+      profileNotFound: "Yerel yapılandırma mevcut değil veya silinmiş",
+      deviceUnsupported: "Bu cihaz yerel yapılandırma yazmayı desteklemiyor",
+      deviceWriteFailed: "Cihaza yapılandırma yazma başarısız",
+      configSwitchTitle: "Oyun Yapılandırması Geçişi",
+      configApplied: "Yerel yapılandırma uygulandı: {name}"
+    }
+  }
+};
 const UI_LEAF_TEXT_PATCHES = {
   'static/zh-CN-CJ5obsiw.js': [
     ['default:"默认",exist:"该应用已存在，请删除后再添加"', 'default:"桌面",exist:"该应用已存在，请删除后再添加"']
+  ],
+  'static/zh-TW-DuhGdDFq.js': [
+    ['added:"已添加",default:"預設"', 'added:"已添加",default:"桌面"'],
+    ['disabledReason:"在\uFFFD\uFFFD備配置頁面時，', 'disabledReason:"在設備配置頁面時，'],
+    ['connectReportRateSub:"當滑鼠連接到接收器時，會依據不\uFFFD\uFFFD\uFFFD輪詢率對應的顏色點亮：', 'connectReportRateSub:"當滑鼠連接到接收器時，會依據不同輪詢率對應的顏色點亮：'],
+    ['lowChargeTipsHelp2:"為持續\uFFFD\uFFFD測並保障設備電量穩定，', 'lowChargeTipsHelp2:"為持續監測並保障設備電量穩定，'],
+    ['fontCurrentFile:"當前\uFFFD\uFFFD\uFFFD案",', 'fontCurrentFile:"當前檔案",']
+  ],
+  'static/en-us-BKWcahuj.js': [
+    ['added:"Added",default:"Default"', 'added:"Added",default:"Desktop"']
+  ],
+  'static/ja-jp-D9zlUDoS.js': [
+    ['added:"追加済み",default:"デフォルト"', 'added:"追加済み",default:"デスクトップ"']
+  ],
+  'static/ko-KR-jB6vSTSg.js': [
+    ['added:"추가됨",default:"기본"', 'added:"추가됨",default:"데스크톱"']
+  ],
+  'static/de-DE-olnMdtV-.js': [
+    ['added:"Hinzugefügt",default:"Standard"', 'added:"Hinzugefügt",default:"Desktop"']
+  ],
+  'static/fr-CKAVHcaG.js': [
+    ['added:"Ajouté",default:"Par défaut"', 'added:"Ajouté",default:"Bureau"']
+  ],
+  'static/pt-BR-C82oaoA0.js': [
+    ['added:"Adicionado",default:"Padrão"', 'added:"Adicionado",default:"Área de Trabalho"']
+  ],
+  'static/RU-CZHyrCbL.js': [
+    ['added:"Добавлено",default:"По умолчанию"', 'added:"Добавлено",default:"Рабочий стол"']
+  ],
+  'static/tr-TR-I1Cq1Ucj.js': [
+    ['added:"Eklendi",default:"Varsayılan"', 'added:"Eklendi",default:"Masaüstü"']
   ]
 };
+const I18N_CHUNK_FILE = 'static/i18n-BY-wi8XQ.js';
+const I18N_LOCALES_ANCHOR = 'var Ar=[{label:"简体中文",value:"zh-CN"},{label:"English",value:"en-us"},{label:"한국어",value:"ko-KR"},{label:"Russian",value:"RU"},{label:"日本語",value:"ja-jp"},{label:"Deutsch",value:"de-DE"},{label:"Français",value:"fr"},{label:"繁體中文",value:"zh-TW"},{label:"Türkçe",value:"tr-TR"}];';
+const I18N_LOCALES_REPLACED = 'var __atlAllLocales=[{label:"简体中文",value:"zh-CN"},{label:"繁體中文",value:"zh-TW"},{label:"English",value:"en-us"},{label:"日本語",value:"ja-jp"},{label:"한국어",value:"ko-KR"},{label:"Deutsch",value:"de-DE"},{label:"Français",value:"fr"},{label:"Português",value:"pt-BR"},{label:"Russian",value:"RU"},{label:"Türkçe",value:"tr-TR"}];var __atlInstalledLocales=["zh-CN","zh-TW","en-us"];var Ar=__atlAllLocales.filter(function(x){return __atlInstalledLocales.indexOf(x.value)>=0});';
+const I18N_INITIAL_ANCHOR = 's=()=>{const a="undefined"==typeof localStorage?"":localStorage.getItem(r)||"";if(a)return a;const o=e.detectBrowserLanguage();return t.some(e=>e.value===o)?o:n}';
+const I18N_INITIAL_REPLACED = 's=()=>{const q=x=>t.some(e=>e.value===x);const a="undefined"==typeof localStorage?"":localStorage.getItem(r)||"";if(a&&q(a))return a;const o=e.detectBrowserLanguage();return q(o)?o:(q(n)?n:t[0].value)}';
+const I18N_SWITCH_ANCHOR = 'async function Kr(e){const t=++Vr;try{';
+const I18N_SWITCH_REPLACED = 'async function Kr(e){Mr.some(t=>t.value===e)||(e="zh-CN");const t=++Vr;try{';
+function applyI18nChunk(text) {
+  let out = text;
+  if (out.includes(I18N_LOCALES_ANCHOR)) out = out.split(I18N_LOCALES_ANCHOR).join(I18N_LOCALES_REPLACED);
+  if (!out.includes('var __atlAllLocales=')) throw new Error('i18n locales anchor missing');
+  if (out.includes(I18N_INITIAL_ANCHOR)) out = out.split(I18N_INITIAL_ANCHOR).join(I18N_INITIAL_REPLACED);
+  if (!out.includes(I18N_INITIAL_REPLACED)) throw new Error('i18n initial locale anchor missing');
+  if (out.includes(I18N_SWITCH_ANCHOR)) out = out.split(I18N_SWITCH_ANCHOR).join(I18N_SWITCH_REPLACED);
+  if (!out.includes(I18N_SWITCH_REPLACED)) throw new Error('i18n switch anchor missing');
+  return out;
+}
+function localizeInjectedUi(out) {
+  const reps = [
+    ['j("项目仓库")', 'j(m(t)("atkLite.repoLink"))'],
+    ['placeholder:"输入备注名"', 'placeholder:m(t)("atkLite.remarkPlaceholder")'],
+    ['title:"设置备注名"', 'title:m(t)("atkLite.remarkTitle")'],
+    ['[ve("span",null,"备注")]', '[ve("span",null,j(m(t)("atkLite.remark")),1)]'],
+    ['header:"设备隐藏管理"', 'header:"atkLite.deviceHideTitle"'],
+    ['header:m(t)("atkLite.deviceHideTitle")', 'header:"atkLite.deviceHideTitle"'],
+    ['ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。")', 've("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},j(m(t)("atkLite.deviceHideDesc")),1)'],
+    ['...__atlDList.value.map((e,t)=>ve(', '...__atlDList.value.map((e,x)=>ve('],
+    ['onChange:t=>window.__atlSetDeviceHidden(e.key,t)', 'onChange:x=>window.__atlSetDeviceHidden(e.key,x)'],
+    ['ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")', 've("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},j(m(t)("atkLite.deviceHideEmpty")),1)']
+  ];
+  for (const [a, b] of reps) if (out.includes(a)) out = out.split(a).join(b);
+  return out;
+}
+function localeDefaultAlias(text) {
+  const m = text.match(/([A-Za-z0-9_$]+) as default[,}]/);
+  if (!m) throw new Error('locale default export missing');
+  return m[1];
+}
+function uiLocalePayload(cfg, alias) {
+  return 'var __atlLite=' + JSON.stringify(cfg.messages) + ';Object.assign(' + alias + ',{atkLite:__atlLite});\nexport{__atlLite as atkLite,';
+}
+function applyLocaleLite(text, cfg) {
+  const alias = localeDefaultAlias(text);
+  const payload = uiLocalePayload(cfg, alias);
+  const marker = 'var __atlLite=';
+  const existing = text.lastIndexOf(marker);
+  if (existing >= 0) {
+    const ex = text.indexOf('export{__atlLite as atkLite,', existing);
+    if (ex < 0) throw new Error('locale lite export missing: ' + cfg.file);
+    return text.slice(0, existing) + payload + text.slice(ex + 'export{__atlLite as atkLite,'.length);
+  }
+  const exp = text.lastIndexOf('export{');
+  if (exp < 0) throw new Error('locale export missing: ' + cfg.file);
+  return text.slice(0, exp) + payload + text.slice(exp + 'export{'.length);
+}
+function uiI18nStatusOf(buf, header, base) {
+  const il = getLeaf(header, I18N_CHUNK_FILE);
+  if (!il) return 'missing';
+  const ic = readLeaf(buf, base, { p: I18N_CHUNK_FILE, node: il }).toString('utf8');
+  if (!ic.includes('var __atlAllLocales=') || !ic.includes('var __atlInstalledLocales=') || !ic.includes('var Ar=__atlAllLocales.filter(function(x){return __atlInstalledLocales.indexOf(x.value)>=0});') || !ic.includes(I18N_INITIAL_REPLACED) || !ic.includes(I18N_SWITCH_REPLACED)) return 'partial';
+  let present = 0;
+  for (const [code, cfg] of Object.entries(ATK_LITE_I18N)) {
+    const lf = getLeaf(header, cfg.file);
+    if (!lf) {
+      if (REQUIRED_LOCALES.includes(code)) return 'missing';
+      continue;
+    }
+    present++;
+    const cur = readLeaf(buf, base, { p: cfg.file, node: lf }).toString('utf8');
+    if (!cur.includes(uiLocalePayload(cfg, localeDefaultAlias(cur)))) return 'partial';
+    const pairs = UI_LEAF_TEXT_PATCHES[cfg.file] || [];
+    for (const [a, b] of pairs) if (cur.includes(a) || !cur.includes(b)) return 'partial';
+  }
+  if (present < REQUIRED_LOCALES.length) return 'partial';
+  return 'patched';
+}
 const UI_DEP_FIX = [
   ['./WallpaperLibrary-BWjaW8rq.js', './load-pc-script-page-BLL2u054.js'],
   ['./WallpaperLibrary-B_EwrV8-.css', './useDevice-Byhqr8BM.css'],
@@ -226,6 +556,11 @@ const MAIN_ANCHOR = 'matchAppName(e){var i;const r=e.split("\\\\").pop().replace
 const MAIN_REPLACED = 'matchAppName(e){var i;const r=e.split("\\\\").pop().replace(/\\.(exe|app)$/i,""),rl=r.toLowerCase();for(const s of Object.keys(this.watchApp)){const n=ee.normalize(s),o=ee.dirname(n),b=ee.basename(n).replace(/\\.(exe|app)$/i,"").toLowerCase();if(e.toLowerCase().includes(o.toLowerCase())&&((i=this.watchApp[s])!=null&&i.length)&&(b===rl||new RegExp(this.watchApp[s][0].name,"i").test(r)))return this.watchApp[s]}return[]}';
 const MAIN_MARK = 'rl=r.toLowerCase()';
 const MAIN_EXTRA = [
+  ['width:1440,height:840,minWidth:1440,minHeight:840', 'width:1440,height:840,minWidth:960,minHeight:600', 'minWidth:960,minHeight:600'],
+  ['if (!Inside(region, bar)) { complete = false; continue; }', 'if (region == null || region.width <= 0 || region.height <= 0) continue;\n        if (region == null || !Inside(region, bar)) { complete = false; continue; }', 'if (region == null || !Inside(region, bar))'],
+  ['function hf(){try{return((Kt==null?void 0:Kt())??{}).keyboardLockHintEnabled===!0}catch{return!1}}', 'function hf(){return!1}', 'function hf(){return!1}'],
+  ['refreshGlobalHubHotkey(){if(!I.app.isReady())return;', 'refreshGlobalHubHotkey(){return;if(!I.app.isReady())return;', 'refreshGlobalHubHotkey(){return;'],
+  ['tryRegisterGlobalHubHotkey(e){if(!e)return{ok:!1};', 'tryRegisterGlobalHubHotkey(e){return{ok:!1};if(!e)return{ok:!1};', 'tryRegisterGlobalHubHotkey(e){return{ok:!1};'],
   ['ku=require("@leafer-editor/node");require("@leafer-in/animate");const QR=require("@napi-rs/canvas"),O1=require("music-rhythm-node"),Df=require("electron-as-wallpaper-atk")',
     'ku={useCanvas:function(){},Bounds:function(e){var o=e||{};this.x=o.x||0;this.y=o.y||0;this.width=o.width||0;this.height=o.height||0;this.intersect=function(){return null};this.scale=function(){return{x:0,y:0,width:0,height:0}}},App:function(){this.ground={set:function(){},findId:function(){return null},canvas:null};this.tree={};this.sky={};this.stop=function(){};this.destroy=function(){}}},QR={},O1={AudioModule:function(){return new Proxy({},{get:function(){return function(){}}})}},Df=new Proxy({},{get:function(){return function(){return null}}})',
     'ku={useCanvas:function(){}'],
@@ -391,15 +726,17 @@ function uiExtraStatusOf(text) {
   const markerNeed = UI_EXTRA.filter(([a, b, m]) => m).length;
   const markerMissing = UI_EXTRA.filter(([a, b, m]) => m && !text.includes(m)).length;
   const blockLeft = UI_BLOCKS.filter(b => !text.includes(b.prefix + b.tail)).length;
+  const removeLeft = UI_REMOVE_OPS.filter(op => !text.includes(op.marker)).length;
+  const migLeft = (text.includes('/*atk-no-notify-nav*/null,') ? 1 : 0) + (text.includes('/*atk-no-shortcut-entry*/null,') ? 1 : 0);
   const cutLeft = UI_CUTS.filter(c => text.includes(c.start)).length;
   const themeLeft = text.includes(UI_THEME_CLEAN_MARK) ? 0 : 1;
   const minLenLeft = (text.includes(CONFIG_MINLEN_OLD) ? 1 : 0) + (text.includes(CONFIG_MINLEN_NEW) ? 0 : 1);
   let routes = 0;
   for (const re of UI_ROUTE_APIS) routes += (text.match(new RegExp(re.source, 'g')) || []).length;
   if (text.includes(UI_THEME_STUB_ROUTE)) routes += 1;
-  const left = anchorLeft + markerMissing + blockLeft + cutLeft + themeLeft + minLenLeft;
+  const left = anchorLeft + markerMissing + blockLeft + removeLeft + migLeft + cutLeft + themeLeft + minLenLeft;
   if (left === 0 && routes === 0) return 'patched';
-  if (anchorLeft === UI_EXTRA.length && markerMissing === markerNeed && blockLeft === UI_BLOCKS.length && cutLeft === UI_CUTS.length && themeLeft === 1 && minLenLeft === 2 && routes === UI_ROUTE_APIS.length) return 'original';
+  if (anchorLeft === UI_EXTRA.length && markerMissing === markerNeed && blockLeft === UI_BLOCKS.length && removeLeft === UI_REMOVE_OPS.length && cutLeft === UI_CUTS.length && themeLeft === 1 && minLenLeft === 2 && routes === UI_ROUTE_APIS.length) return 'original';
   return 'partial';
 }
 
@@ -473,7 +810,7 @@ function restoreUnpacked(c) {
 }
 
 function statusOf(c) {
-  if (!fs.existsSync(c.file)) return c.kind === 'main' ? { main: 'missing', modules: 'missing', unpacked: 'missing' } : { route: 'missing', local: 'missing', page: 'missing', extra: 'missing', html: 'missing', files: 'missing', boot: 'missing' };
+  if (!fs.existsSync(c.file)) return c.kind === 'main' ? { main: 'missing', modules: 'missing', unpacked: 'missing' } : { route: 'missing', local: 'missing', page: 'missing', extra: 'missing', html: 'missing', files: 'missing', boot: 'missing', i18n: 'missing' };
   const buf = fs.readFileSync(c.file);
   const { header, base } = parseAsar(buf);
   if (c.kind === 'main') {
@@ -506,17 +843,19 @@ function statusOf(c) {
   const files = left.length === 0 && stubLeft.length === 0 && depLeft === 0 ? 'removed' : left.length === UI_DROP_FILES.length && stubLeft.length === Object.keys(UI_FILE_PATCHES).length ? 'original' : 'partial';
   const bootHit = findBootLeaf(buf, header, base);
   const boot = bootHit ? bootStatusOf(bootHit.text) : 'pattern-not-found';
-  if (!hit) return { route: 'pattern-not-found', local: 'pattern-not-found', page: 'pattern-not-found', extra: 'pattern-not-found', html, files, boot };
+  const i18n = uiI18nStatusOf(buf, header, base);
+  if (!hit) return { route: 'pattern-not-found', local: 'pattern-not-found', page: 'pattern-not-found', extra: 'pattern-not-found', html, files, boot, i18n };
   const st = statusOfText(hit.text, 'ui');
   st.html = html;
   st.files = files;
   st.boot = boot;
+  st.i18n = i18n;
   return st;
 }
 
 function allPatched(st) {
   if (st.main !== undefined) return st.main === 'patched' && st.modules === 'removed' && st.unpacked === 'removed';
-  return st.route === 'patched' && st.local === 'patched' && st.page === 'patched' && st.extra === 'patched' && st.html === 'patched' && st.files === 'removed' && st.boot === 'patched';
+  return st.route === 'patched' && st.local === 'patched' && st.page === 'patched' && st.extra === 'patched' && st.html === 'patched' && st.files === 'removed' && st.boot === 'patched' && st.i18n === 'patched';
 }
 
 function transformMain(text) {
@@ -577,11 +916,17 @@ function transformUi(text) {
   if (!out.includes(TASKS_REPLACED)) throw new Error('tasks patch missing');
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
-  if (out.includes('Ke=we(()=>"ATK-LITE")')) out = out.split('Ke=we(()=>"ATK-LITE")').join('Ke=we(()=>"ATK-LITE V1.0.0")');
+  if (out.includes('Ke=we(()=>"ATK-LITE")')) out = out.split('Ke=we(()=>"ATK-LITE")').join('Ke=we(()=>"ATK-LITE V1.5.0")');
+  if (out.includes('Ke=we(()=>"ATK-LITE V1.0.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.0.0")').join('Ke=we(()=>"ATK-LITE V1.5.0")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
+  if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');
   if (out.includes(CONFIG_MINLEN_OLD)) out = out.split(CONFIG_MINLEN_OLD).join(CONFIG_MINLEN_NEW);
   if (out.includes('const Ze=()=>{var e;W.value&&(W.value.style.fontSize=')) out = out.split('const Ze=()=>{var e;W.value&&(W.value.style.fontSize=').join('const Ze=()=>{var e;W.value&&(W.value.style.transition="none",W.value.style.fontSize=');
+  if (out.includes('top:"-10px",right:"0",padding:"1px 6px"')) out = out.split('top:"-10px",right:"0",padding:"1px 6px"').join('top:"-16px",right:"0",padding:"1px 6px"');
+  if (out.includes('/*atk-no-notify-nav*/null,')) out = out.split('/*atk-no-notify-nav*/null,').join('/*atk-no-notify-nav*/Ne("",!0),');
+  if (out.includes('/*atk-no-shortcut-entry*/null,')) out = out.split('/*atk-no-shortcut-entry*/null,').join('/*atk-no-shortcut-entry*/Ne("",!0),');
+  out = localizeInjectedUi(out);
   for (const [a, b, m] of UI_EXTRA) {
     if (m && out.includes(m)) continue;
     const cnt = out.split(a).length - 1;
@@ -592,6 +937,16 @@ function transformUi(text) {
     if (cnt !== 1) throw new Error('ui extra anchor count mismatch: ' + cnt + ' ' + a.slice(0, 48));
     out = out.split(a).join(b);
   }
+  for (const op of UI_REMOVE_OPS) {
+    if (out.includes(op.marker)) continue;
+    const s = out.indexOf(op.start);
+    if (s < 0) throw new Error('ui remove start missing: ' + op.marker);
+    if (out.indexOf(op.start, s + 1) >= 0) throw new Error('ui remove start duplicated: ' + op.marker);
+    const e = out.indexOf(op.end, s);
+    if (e < 0) throw new Error('ui remove end missing: ' + op.marker);
+    out = out.slice(0, s) + op.marker + out.slice(e);
+  }
+  out = localizeInjectedUi(out);
   for (const b of UI_BLOCKS) {
     const mark = b.prefix + b.tail;
     if (out.includes(mark)) continue;
@@ -725,16 +1080,31 @@ function patchOne(c) {
     const cur = readLeaf(buf, base, { p, node: lf }).toString('utf8');
     if (cur !== content) changes.set(p, Buffer.from(content, 'utf8'));
   }
+  const i18nLeaf = getLeaf(header, I18N_CHUNK_FILE);
+  if (!i18nLeaf) throw new Error('i18n chunk missing: ' + I18N_CHUNK_FILE);
+  const i18nCur = readLeaf(buf, base, { p: I18N_CHUNK_FILE, node: i18nLeaf }).toString('utf8');
+  const i18nNext = applyI18nChunk(i18nCur);
+  if (i18nNext !== i18nCur) changes.set(I18N_CHUNK_FILE, Buffer.from(i18nNext, 'utf8'));
   for (const [p, pairs] of Object.entries(UI_LEAF_TEXT_PATCHES)) {
     const lf = getLeaf(header, p);
     if (!lf) continue;
-    let cur = readLeaf(buf, base, { p, node: lf }).toString('utf8');
+    let cur = changes.has(p) ? changes.get(p).toString('utf8') : readLeaf(buf, base, { p, node: lf }).toString('utf8');
     const orig = cur;
     for (const [a, b] of pairs) {
       if (cur.includes(a)) cur = cur.split(a).join(b);
       else if (!cur.includes(b)) throw new Error('ui leaf anchor missing: ' + p + ' ' + a.slice(0, 40));
     }
     if (cur !== orig) changes.set(p, Buffer.from(cur, 'utf8'));
+  }
+  for (const [code, cfg] of Object.entries(ATK_LITE_I18N)) {
+    const lf = getLeaf(header, cfg.file);
+    if (!lf) {
+      if (REQUIRED_LOCALES.includes(code)) throw new Error('locale file missing: ' + cfg.file);
+      continue;
+    }
+    const cur = changes.has(cfg.file) ? changes.get(cfg.file).toString('utf8') : readLeaf(buf, base, { p: cfg.file, node: lf }).toString('utf8');
+    const next = applyLocaleLite(cur, cfg);
+    if (next !== cur) changes.set(cfg.file, Buffer.from(next, 'utf8'));
   }
   for (const lf of walkLeaves(header)) {
     if (!lf.p.endsWith('.js') || changes.has(lf.p) || UI_DROP_FILES.includes(lf.p)) continue;

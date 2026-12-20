@@ -1,5 +1,63 @@
 var __atlState = { last: {}, busy: false, pending: null, applied: {} };
 var __atlHiddenRefValue = null;
+var __atlUiScaleRef = null;
+var __atlUiScaleValues = [55, 65, 75, 85, 95, 100];
+
+(function () {
+  try {
+    if (document.getElementById('__atlStyle')) return;
+    var s = document.createElement('style');
+    s.id = '__atlStyle';
+    s.textContent = '.close-behavior{color:inherit;background-color:transparent}.close-behavior__summary{cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;color:inherit;background-color:transparent}.close-behavior__summary::-webkit-details-marker{display:none}.close-behavior__summary .close-behavior__title{margin-bottom:0}.close-behavior__toggle{font-size:12px;opacity:.6;transition:transform .18s ease}.close-behavior[open] .close-behavior__toggle{transform:rotate(180deg)}';
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();
+
+function __atlGetUiScale() {
+  try {
+    var n = Number(localStorage.getItem('__atlUiScale'));
+    return __atlUiScaleValues.indexOf(n) >= 0 ? n : 100;
+  } catch (e) { return 100; }
+}
+
+function __atlApplyUiScale(v) {
+  var n = Number(v);
+  if (__atlUiScaleValues.indexOf(n) < 0) n = 100;
+  try {
+    var e = window.require('electron');
+    if (e && e.webFrame && e.webFrame.setZoomFactor) e.webFrame.setZoomFactor(n / 100);
+  } catch (e) {}
+  try { localStorage.setItem('__atlUiScale', String(n)); } catch (e) {}
+  return n;
+}
+
+function __atlUiScale() {
+  if (!__atlUiScaleRef) __atlUiScaleRef = y(__atlGetUiScale());
+  return __atlUiScaleRef;
+}
+
+function __atlSetUiScale(v) {
+  var n = __atlApplyUiScale(v);
+  try { __atlUiScale().value = n; } catch (e) {}
+  return n;
+}
+
+try { __atlApplyUiScale(__atlGetUiScale()); } catch (e) {}
+
+function __atlT(key, fallback, params) {
+  try {
+    var app = document.querySelector('#app');
+    var gp = app && app.__vue_app__ && app.__vue_app__.config && app.__vue_app__.config.globalProperties;
+    var t = gp && gp.$t;
+    if (typeof t === 'function') {
+      var s = params ? t('atkLite.' + key, params) : t('atkLite.' + key);
+      if (s && s !== 'atkLite.' + key) return s;
+    }
+  } catch (e) {}
+  var out = fallback || '';
+  if (params) out = out.replace(/\{(\w+)\}/g, function (m, k) { return params[k] != null ? String(params[k]) : m; });
+  return out;
+}
 
 function __atlReadHiddenList() {
   try {
@@ -119,7 +177,7 @@ async function __atlProfiles(dev) {
         if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { continue; } }
         if (!data || !data.keyActions || !data.deviceConfig) continue;
         var cn = data.deviceConfig.configName || '';
-        out.push({ id: r.id, name: String(r.name || cn || ('配置' + r.id)), configName: String(cn), data: data });
+        out.push({ id: r.id, name: String(r.name || cn || __atlT('defaultConfigName', '配置{id}', { id: r.id })), configName: String(cn), data: data });
       }
     }
   } catch (e) {}
@@ -156,10 +214,10 @@ async function __atlApplyById(ctrl, id, dev) {
   var profs = await __atlProfiles(dev || null);
   var prof = null;
   for (var i = 0; i < profs.length; i++) { if (profs[i].id === id) { prof = profs[i]; break; } }
-  if (!prof) throw new Error('本地配置不存在或已被删除');
-  if (!ctrl || typeof ctrl.setCustomConfig !== 'function') throw new Error('设备不支持本地配置写入');
+  if (!prof) throw new Error(__atlT('profileNotFound', '本地配置不存在或已被删除'));
+  if (!ctrl || typeof ctrl.setCustomConfig !== 'function') throw new Error(__atlT('deviceUnsupported', '设备不支持本地配置写入'));
   var res = await ctrl.setCustomConfig(prof.data, function () {});
-  if (res && res.result === false) throw new Error(res.msg || '设备写入配置失败');
+  if (res && res.result === false) throw new Error(res.msg || __atlT('deviceWriteFailed', '设备写入配置失败'));
   __atlAfterApply(prof);
   return prof;
 }
@@ -176,7 +234,7 @@ async function __atlApplyTarget(d, target) {
   if (res && res.result === false) { console.warn('[ATL] 写入失败:', target, res.msg || res); return; }
   __atlState.last[ep] = key;
   __atlAfterApply(prof);
-  try { $7({ title: '游戏配置切换', message: '已应用本地配置：' + prof.name }); } catch (e) {}
+  try { $7({ title: __atlT('configSwitchTitle', '游戏配置切换'), message: __atlT('configApplied', '已应用本地配置：{name}', { name: prof.name }) }); } catch (e) {}
 }
 
 async function __atlGameLocal(ctx) {
@@ -234,6 +292,7 @@ function __atlBoot() {
 try {
   window.__atlIsDeviceHidden = __atlIsDeviceHidden;
   window.__atlSetDeviceHidden = __atlSetDeviceHidden;
+  window.__atlSetUiScale = __atlSetUiScale;
   window.__atlLocal = { run: __atlGameLocal, state: __atlState, find: __atlFindProfile, pick: __atlPick, profiles: __atlProfiles, options: __atlOptions, applyById: __atlApplyById };
   if (!window.__atlBootTimer) {
     window.__atlBootTimer = setInterval(function () { if (__atlBoot()) { clearInterval(window.__atlBootTimer); window.__atlBootTimer = null; } }, 1000);
