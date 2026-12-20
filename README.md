@@ -1,5 +1,17 @@
 # ATK-LITE
 
+<p>
+  <a href="README.md">
+    <img src="assets/flag-cn.svg" width="22" alt="China flag">
+    <b>简体中文</b>
+  </a>
+  &nbsp;|&nbsp;
+  <a href="README.en.md">
+    <img src="assets/flag-us.svg" width="22" alt="United States flag">
+    English
+  </a>
+</p>
+
 ATK-LITE 是基于 ATK HUB 3.2.37 的修改版本. 它提供游戏/应用配置自动切换, 解锁单档位键盘的本地配置关联, 精简无用模块和联网功能, 并支持多语言与界面自定义.
 
 - 版本: ATK-LITE V1.5.0
