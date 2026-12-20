@@ -12,6 +12,8 @@
   </a>
 </p>
 
+<h2>Note: Language packs other than Simplified Chinese, Traditional Chinese and English have not been tested and are not recommended for installation or use.</h2>
+
 ATK-LITE is a modified build based on ATK HUB 3.2.37. It provides automatic profile switching for games and applications, unlocks local profile linking for single-mode keyboards, trims unused modules and network features, and adds multilingual UI and interface customization.
 
 - Version: ATK-LITE V1.5.0
