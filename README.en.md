@@ -42,7 +42,8 @@ Download the following files from GitHub Releases:
 
 ### Settings and Interface
 
-- Added the taskbar device battery display feature with a Beta label.
+- Added the taskbar device battery display feature with a Beta label; when enabled, the ATK-LITE tray icon can be hidden, enabled by default.
+- Changed update checks to the ATK-LITE GitHub Release; the update dialog shows release notes and opens the latest installer download.
 - Moved the low battery reminder into the device battery section in system settings and removed the notification page and sidebar notification entry.
 - Removed keyboard Lock key status notifications.
 - Removed the shortcut settings entry and disabled global hotkey registration.
@@ -63,7 +64,7 @@ Download the following files from GitHub Releases:
 - Removed personalization components, including the theme store, wallpaper catalog, font library, icon library, and wallpaper engine.
 - Removed the firmware tools section and related dialog entries from settings.
 - Removed the keycap questionnaire, bug report, error logs, and demo mode.
-- Removed home page ads, ATK Lab, help cards, external links, Explore feed, music sync, telemetry, and auto updates.
+- Removed home page ads, ATK Lab, help cards, external links, Explore feed, music sync, telemetry, and ATK HUB built-in update checks.
 - Adjusted launch at startup: installation or enabling the setting registers and starts the background service automatically, and hidden startup no longer wakes an existing window.
 - Removed unused main process dependencies and cleaned cached and residual data.
 - Changed the minimum profile name length from 3 characters to 1 character.
