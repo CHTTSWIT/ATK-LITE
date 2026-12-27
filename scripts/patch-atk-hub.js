@@ -38,8 +38,13 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
-const ATK_LITE_VERSION = '1.5.6';
+const ATK_LITE_VERSION = 'Beta 1.0';
 const ATK_LITE_UPD_CHANGELOG = {
+  'Beta 1.0': {
+    'zh-CN': '1. 修复开机后键盘设备概率无法自动激活的问题, 启动后自动重连并刷新键盘状态\n2. 修复自动切换配置时键盘未就绪导致切换失败的问题, 键盘失败后自动重试并在恢复后补切\n3. 修复本地映射配置一次性下发失败后不重试的问题, 设备恢复与鼠标活动均可触发补切',
+    'zh-TW': '1. 修復開機後鍵盤裝置機率無法自動啟用的問題, 啟動後自動重連並刷新鍵盤狀態\n2. 修復自動切換設定時鍵盤未就緒導致切換失敗的問題, 鍵盤失敗後自動重試並在恢復後補切\n3. 修復本地映射設定一次性下發失敗後不重試的問題, 裝置恢復與滑鼠活動均可觸發補切',
+    'en-us': '1. Fixed keyboards sometimes failing to activate automatically after startup; automatically reconnects and refreshes keyboard state after launch\n2. Fixed auto-switch failures when the keyboard is not ready; retries keyboard failures and re-applies after recovery\n3. Fixed local mapping failures not being retried; device recovery and mouse activity now trigger re-application'
+  },
   '1.5.6': {
     'zh-CN': '1. 修复 UI 缩放 55%, 65%, 75%, 85%, 95%, 100% 下, 在简体中文, 繁體中文和 English 之间切换后分段控件图标与选中指示条错位的问题\n2. 修复任务栏右键菜单与任务管理器仍显示 ATK-LITE V1.0.0 的问题, 版本号统一为 ATK-LITE V1.5.6\n3. 安装与更新时自动清理资源管理器 MuiCache 旧版应用名称缓存',
     'zh-TW': '1. 修復 UI 縮放 55%, 65%, 75%, 85%, 95%, 100% 下, 在簡體中文, 繁體中文和 English 之間切換後分段控件圖示與選中指示條錯位的問題\n2. 修復工作列右鍵選單與工作管理員仍顯示 ATK-LITE V1.0.0 的問題, 版本號統一為 ATK-LITE V1.5.6\n3. 安裝與更新時自動清理資源管理器 MuiCache 舊版應用名稱快取',
@@ -53,6 +58,7 @@ const ATK_LITE_UPD_CHANGELOG = {
 };
 const ATK_LITE_UPDATE_FN = `async function iD(){try{
 const __atlCur=${JSON.stringify(ATK_LITE_VERSION)};
+if(/^beta/i.test(__atlCur))return;
 const __atlLogs=${JSON.stringify(ATK_LITE_UPD_CHANGELOG)};
 const __atlRepo="CHTTSWIT/ATK-LITE";
 const __atlRes=await fetch("https://api.github.com/repos/"+__atlRepo+"/releases/latest",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
@@ -148,7 +154,7 @@ const UI_EXTRA = [
   ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.5.6");', 'Ke=we(()=>"ATK-LITE V1.5.6")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE Beta 1.0");', 'Ke=we(()=>"ATK-LITE Beta 1.0")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
   ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
   ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
@@ -1110,10 +1116,7 @@ function transformUi(text) {
   if (!out.includes(TASKS_REPLACED)) throw new Error('tasks patch missing');
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
-  if (out.includes('Ke=we(()=>"ATK-LITE")')) out = out.split('Ke=we(()=>"ATK-LITE")').join('Ke=we(()=>"ATK-LITE V1.5.6")');
-  if (out.includes('Ke=we(()=>"ATK-LITE V1.0.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.0.0")').join('Ke=we(()=>"ATK-LITE V1.5.6")');
-  if (out.includes('Ke=we(()=>"ATK-LITE V1.5.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.5.0")').join('Ke=we(()=>"ATK-LITE V1.5.6")');
-  if (out.includes('Ke=we(()=>"ATK-LITE V1.5.5")')) out = out.split('Ke=we(()=>"ATK-LITE V1.5.5")').join('Ke=we(()=>"ATK-LITE V1.5.6")');
+  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE Beta 1.0")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');

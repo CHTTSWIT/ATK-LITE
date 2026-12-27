@@ -1,4 +1,4 @@
-var __atlState = { last: {}, busy: false, pending: null, applied: {} };
+var __atlState = { last: {}, busy: false, pending: null, applied: {}, lastCtx: null, kbFail: {}, kbRetry: {}, localRetry: {}, replayTimer: null };
 var __atlHiddenRefValue = null;
 var __atlUiScaleRef = null;
 var __atlUiScaleValues = [55, 65, 75, 85, 95, 100];
@@ -227,43 +227,49 @@ async function __atlApplyTarget(d, target) {
   var ctrl = hid.getDeviceController();
   var ep = d.endpointPath || '';
   var prof = await __atlFindProfile(target);
-  if (!prof) { console.warn('[ATL] 未找到本地配置:', target); return; }
+  if (!prof) { console.warn('[ATL] 未找到本地配置:', target); return true; }
   var key = prof.id + '|' + target;
-  if (__atlState.last[ep] === key) return;
+  if (__atlState.last[ep] === key) { __atlClearLocalRetry(ep); return true; }
   var res = await ctrl.setCustomConfig(prof.data, function () {});
-  if (res && res.result === false) { console.warn('[ATL] 写入失败:', target, res.msg || res); return; }
+  if (res && res.result === false) { console.warn('[ATL] 写入失败:', target, res.msg || res); __atlScheduleLocalRetry(d); return false; }
   __atlState.last[ep] = key;
+  __atlClearLocalRetry(ep);
   __atlAfterApply(prof);
   try { $7({ title: __atlT('configSwitchTitle', '游戏配置切换'), message: __atlT('configApplied', '已应用本地配置：{name}', { name: prof.name }) }); } catch (e) {}
+  return true;
 }
 
 async function __atlGameLocal(ctx) {
+  if (ctx && ctx.appPath) __atlState.lastCtx = ctx;
   if (__atlState.busy) { __atlState.pending = ctx; return; }
+  __atlCancelStaleLocalRetries(ctx);
   var map = __atlReadMap();
-  if (!map) return;
+  if (!map) { __atlCancelAllLocalRetries(); return; }
   var target = __atlPick(map, ctx && ctx.appPath);
-  if (!target) return;
+  if (!target) { __atlCancelAllLocalRetries(); return; }
   var pin;
   try { pin = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia; } catch (e) { return; }
   if (!pin) return;
   var gm = pin._s && pin._s.get('gameMode');
-  if (gm && gm.isOn === false) return;
+  if (gm && gm.isOn === false) { __atlCancelAllLocalRetries(); return; }
   var devStore;
   try { devStore = vRa(); } catch (e) { return; }
   var devs = (devStore && devStore.devices) || [];
   __atlState.busy = true;
   try {
     for (var i = 0; i < devs.length; i++) {
+      var d = devs[i];
       try {
-        var d = devs[i];
-        if (!d || !d.deviceInfo || !d.deviceInfo.isOnline) continue;
+        if (!d || !d.deviceInfo) continue;
+        if (d.deviceType === Ho.KEYBOARD && __atlNeedsRecovery(d)) { __atlMarkLocalUnready(d); continue; }
+        if (!d.deviceInfo.isOnline) continue;
         var hid = d.deviceHid;
-        if (!hid || hid.isConnected === false) continue;
+        if (!hid || hid.isConnected === false) { if (d.deviceType === Ho.KEYBOARD) __atlMarkLocalUnready(d); continue; }
         var ctrl = hid.getDeviceController ? hid.getDeviceController() : null;
         if (!ctrl || typeof ctrl.setCustomConfig !== 'function') continue;
         if (Ele(ctrl) > 1) continue;
         await __atlApplyTarget(d, target);
-      } catch (e) { console.warn('[ATL] apply error:', e); }
+      } catch (e) { console.warn('[ATL] apply error:', e); if (d && d.deviceType === Ho.KEYBOARD) __atlScheduleLocalRetry(d); }
     }
   } finally {
     __atlState.busy = false;
@@ -273,6 +279,337 @@ async function __atlGameLocal(ctx) {
       try { __atlGameLocal(nx); } catch (e) {}
     }
   }
+}
+
+var __atlRecoveryState = { busy: false, queued: false, queuedForce: false, timer: null, lastRun: 0, lastScan: 0, ep: {} };
+
+function __atlGetPinia() {
+  try {
+    var app = document.querySelector('#app');
+    return app && app.__vue_app__ && app.__vue_app__.config && app.__vue_app__.config.globalProperties && app.__vue_app__.config.globalProperties.$pinia;
+  } catch (e) { return null; }
+}
+
+function __atlGetDevStore() {
+  try { var s = vRa(); if (s && s.devices) return s; } catch (e) {}
+  try { var pin = __atlGetPinia(); return pin && pin._s && pin._s.get('devices'); } catch (e) {}
+  return null;
+}
+
+function __atlGetGameStore() {
+  try { var pin = __atlGetPinia(); return pin && pin._s && pin._s.get('gameMode'); } catch (e) { return null; }
+}
+
+function __atlFindDevice(store, ep) {
+  try {
+    var arr = (store && store.devices) || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].endpointPath === ep) return arr[i];
+  } catch (e) {}
+  return null;
+}
+
+function __atlTimeout(p, ms) {
+  return Promise.race([
+    Promise.resolve(p).catch(function () {}),
+    new Promise(function (res) { setTimeout(res, ms); })
+  ]);
+}
+
+function __atlIsWirelessKeyboard(d) {
+  try {
+    var info = (d && d.deviceInfo) || {};
+    var hid = (d && d.deviceHid) || {};
+    var ct = info.connectInfo && info.connectInfo.type;
+    if (ct == null && hid.currentFilter && hid.currentFilter.custom) ct = hid.currentFilter.custom.connectType;
+    if (ct != null) {
+      if (ct === Yo.wired1K || ct === Yo.wired8K || ct === Yo.wired2K || ct === Yo.wired4K) return false;
+      if (ct === Yo.dongle1K || ct === Yo.dongle2K || ct === Yo.dongle4K || ct === Yo.dongle8K || ct === Yo.nearlink) return true;
+    }
+    var txt = String(info.title || (hid.device && hid.device.productName) || '');
+    return /2\.?4\s*g|dongle|receiver|wireless|无线/i.test(txt);
+  } catch (e) { return false; }
+}
+
+function __atlNeedsRecovery(d) {
+  try {
+    if (!d || d.deviceType !== Ho.KEYBOARD) return false;
+    var hid = d.deviceHid;
+    if (!hid) return false;
+    var info = d.deviceInfo || {};
+    if (!info.isOnline) return true;
+    if (hid.isConnected === false) return true;
+    if (__atlIsWirelessKeyboard(d)) {
+      var b = info.batteryInfo || {};
+      if (b.showPercentage !== true) return true;
+    }
+  } catch (e) { return false; }
+  return false;
+}
+
+async function __atlRecoverDevice(d, attempt, deep) {
+  try {
+    if (!d || d.deviceType !== Ho.KEYBOARD) return true;
+    var ep = d.endpointPath;
+    var hid = d.deviceHid;
+    var store = __atlGetDevStore();
+    if (!ep || !hid || !store) return false;
+    if (!__atlNeedsRecovery(d)) return true;
+    var forced = false;
+    if (hid.isConnected === false && typeof hid.forceOpen === 'function') {
+      forced = true;
+      await __atlTimeout(hid.forceOpen(), 4500);
+      var c0 = __atlFindDevice(store, ep) || d;
+      if (!__atlNeedsRecovery(c0)) return true;
+    }
+    if (typeof store.refreshDeviceBattery === 'function') await __atlTimeout(store.refreshDeviceBattery(ep), 4500);
+    var cur = __atlFindDevice(store, ep) || d;
+    if (!__atlNeedsRecovery(cur)) return true;
+    if (!forced && typeof hid.forceOpen === 'function') {
+      await __atlTimeout(hid.forceOpen(), 4500);
+      cur = __atlFindDevice(store, ep) || d;
+      if (!__atlNeedsRecovery(cur)) return true;
+      if (typeof store.refreshDeviceBattery === 'function') await __atlTimeout(store.refreshDeviceBattery(ep), 4500);
+      cur = __atlFindDevice(store, ep) || cur;
+      if (!__atlNeedsRecovery(cur)) return true;
+    }
+    if (deep && attempt >= 2 && typeof store.setDeviceByDeviceHid === 'function') {
+      await __atlTimeout(store.setDeviceByDeviceHid(hid), 14000);
+      cur = __atlFindDevice(store, ep) || cur;
+      if (!__atlNeedsRecovery(cur)) return true;
+    }
+    return false;
+  } catch (e) { return false; }
+}
+
+function __atlRecoveryDelay(attempt) {
+  var arr = [1500, 3000, 5000, 8000, 12000, 20000, 30000];
+  return arr[Math.min(Math.max(attempt - 1, 0), arr.length - 1)];
+}
+
+function __atlScheduleRecoveryTimer(at) {
+  var s = __atlRecoveryState;
+  if (s.timer) clearTimeout(s.timer);
+  s.timer = setTimeout(function () { s.timer = null; __atlCheckRecovery(false); }, Math.max(200, at - Date.now()));
+}
+
+function __atlKickRecovery(delay) {
+  if (window.__atlRecoveryKick) clearTimeout(window.__atlRecoveryKick);
+  window.__atlRecoveryKick = setTimeout(function () { window.__atlRecoveryKick = null; __atlCheckRecovery(true); }, delay || 300);
+}
+
+async function __atlReplayAutoSwitch() {
+  var gm = __atlGetGameStore();
+  if (gm && gm.isOn && typeof gm.handleGameDetection === 'function') {
+    try { await gm.handleGameDetection(); } catch (e) {}
+  }
+  var ctx = __atlState.lastCtx;
+  if (ctx) {
+    try { if (await f7e.isCurrentApp(ctx)) await __atlGameLocal(ctx); } catch (e) {}
+  }
+}
+
+function __atlOnDeviceReady() {
+  if (__atlState.replayTimer) return;
+  __atlState.replayTimer = setTimeout(function () { __atlState.replayTimer = null; __atlReplayAutoSwitch(); }, 250);
+}
+
+async function __atlCheckRecovery(force) {
+  var s = __atlRecoveryState;
+  if (s.busy) { s.queued = true; s.queuedForce = s.queuedForce || !!force; return; }
+  var now = Date.now();
+  if (force && now - s.lastRun < 800) {
+    if (!s.timer) s.timer = setTimeout(function () { s.timer = null; __atlCheckRecovery(true); }, 800);
+    return;
+  }
+  s.lastRun = now;
+  s.busy = true;
+  var minNext = Infinity;
+  try {
+    var store = __atlGetDevStore();
+    if (!store || !Array.isArray(store.devices)) return;
+    var kbs = store.devices.filter(function (x) { return x && x.deviceType === Ho.KEYBOARD; });
+    if (!kbs.length && Date.now() - s.lastScan > 4000) {
+      s.lastScan = Date.now();
+      try { await __atlTimeout(Vm.scan(), 8000); } catch (e) {}
+      kbs = (store.devices || []).filter(function (x) { return x && x.deviceType === Ho.KEYBOARD; });
+    }
+    for (var i = 0; i < kbs.length; i++) {
+      var d = kbs[i];
+      var ep = d.endpointPath;
+      if (!ep) continue;
+      if (!__atlNeedsRecovery(d)) { delete s.ep[ep]; continue; }
+      var st = s.ep[ep] || { attempts: 0, nextAt: 0, lastAt: 0 };
+      if (st.attempts >= 8 && Date.now() - st.lastAt < 300000) {
+        minNext = Math.min(minNext, st.lastAt + 300000);
+        continue;
+      }
+      if (!force && Date.now() < st.nextAt) {
+        minNext = Math.min(minNext, st.nextAt);
+        continue;
+      }
+      st.attempts++;
+      st.lastAt = Date.now();
+      var ok = await __atlRecoverDevice(d, st.attempts, true);
+      var cur = __atlFindDevice(store, ep) || d;
+      if (ok || !__atlNeedsRecovery(cur)) {
+        delete s.ep[ep];
+        __atlOnDeviceReady();
+      } else {
+        st.nextAt = Date.now() + __atlRecoveryDelay(st.attempts);
+        s.ep[ep] = st;
+        minNext = Math.min(minNext, st.nextAt);
+      }
+    }
+  } catch (e) {
+    console.warn('[ATL] recovery check failed:', e);
+  } finally {
+    s.busy = false;
+    if (minNext < Infinity && !s.timer) __atlScheduleRecoveryTimer(minNext);
+    if (s.queued) {
+      var qf = s.queuedForce;
+      s.queued = false;
+      s.queuedForce = false;
+      setTimeout(function () { __atlCheckRecovery(qf); }, 250);
+    }
+  }
+}
+
+function __atlMarkKbFailed(device) {
+  if (!device || !device.endpointPath) return;
+  var ep = device.endpointPath;
+  __atlState.kbFail[ep] = Date.now();
+  var st = __atlState.kbRetry[ep];
+  if (st && st.timer) return;
+  if (!st) st = { attempt: 0, timer: null };
+  __atlState.kbRetry[ep] = st;
+  var delays = [1500, 3000, 5000, 8000, 12000, 20000, 30000];
+  var dly = delays[Math.min(st.attempt, delays.length - 1)];
+  st.timer = setTimeout(function () { st.timer = null; st.attempt++; __atlRunKbRetry(ep); }, dly);
+}
+
+function __atlClearKbFailed(ep) {
+  if (!ep) return;
+  delete __atlState.kbFail[ep];
+  var st = __atlState.kbRetry[ep];
+  if (st) {
+    if (st.timer) clearTimeout(st.timer);
+    delete __atlState.kbRetry[ep];
+  }
+}
+
+async function __atlRunKbRetry(ep) {
+  try {
+    var store = __atlGetDevStore();
+    var cur = __atlFindDevice(store, ep);
+    if (!cur) {
+      try { await __atlTimeout(Vm.scan(), 8000); } catch (e) {}
+      cur = __atlFindDevice(store, ep);
+    }
+    if (cur && cur.deviceType === Ho.KEYBOARD && __atlNeedsRecovery(cur)) {
+      var st0 = __atlState.kbRetry[ep];
+      await __atlRecoverDevice(cur, (st0 && st0.attempt) || 1, true);
+    }
+    await __atlReplayAutoSwitch();
+  } catch (e) {}
+  var st = __atlState.kbRetry[ep];
+  if (st && !st.timer) {
+    if (st.attempt >= 7) { __atlClearKbFailed(ep); return; }
+    var delays = [1500, 3000, 5000, 8000, 12000, 20000, 30000];
+    var dly = delays[Math.min(st.attempt, delays.length - 1)];
+    st.timer = setTimeout(function () { st.timer = null; st.attempt++; __atlRunKbRetry(ep); }, dly);
+  }
+}
+
+function __atlClearLocalRetry(ep) {
+  if (!ep) return;
+  var st = __atlState.localRetry[ep];
+  if (st && st.timer) clearTimeout(st.timer);
+  delete __atlState.localRetry[ep];
+}
+
+function __atlCancelAllLocalRetries() {
+  for (var ep in __atlState.localRetry) {
+    if (Object.prototype.hasOwnProperty.call(__atlState.localRetry, ep)) __atlClearLocalRetry(ep);
+  }
+}
+
+function __atlCancelStaleLocalRetries(ctx) {
+  var ap = (ctx && ctx.appPath) || '';
+  for (var ep in __atlState.localRetry) {
+    if (!Object.prototype.hasOwnProperty.call(__atlState.localRetry, ep)) continue;
+    var st = __atlState.localRetry[ep];
+    if (!st || !ap || st.appPath !== ap) __atlClearLocalRetry(ep);
+  }
+}
+
+function __atlMarkLocalUnready(d) {
+  __atlScheduleLocalRetry(d);
+  __atlKickRecovery(600);
+}
+
+async function __atlRunLocalRetry(ep) {
+  var st = __atlState.localRetry[ep];
+  if (!st) return;
+  var ctx = __atlState.lastCtx;
+  if (!ctx || (ctx.appPath || '') !== (st.appPath || '')) { __atlClearLocalRetry(ep); return; }
+  if (st.attempt > 7) { __atlClearLocalRetry(ep); return; }
+  try {
+    var cur = __atlFindDevice(__atlGetDevStore(), ep);
+    if (cur && cur.deviceType === Ho.KEYBOARD && __atlNeedsRecovery(cur)) await __atlRecoverDevice(cur, st.attempt, true);
+    var gm = __atlGetGameStore();
+    if (!gm || gm.isOn === false) { __atlClearLocalRetry(ep); return; }
+    var current = false;
+    try { current = await f7e.isCurrentApp(ctx); } catch (e) {}
+    if (!current) { __atlClearLocalRetry(ep); return; }
+    await __atlGameLocal(ctx);
+  } catch (e) {}
+  var curSt = __atlState.localRetry[ep];
+  if (curSt && !curSt.timer) {
+    if (curSt.attempt >= 7) { __atlClearLocalRetry(ep); return; }
+    var delays = [1500, 3000, 5000, 8000, 12000, 20000];
+    var dly = delays[Math.min(curSt.attempt, delays.length - 1)];
+    curSt.timer = setTimeout(function () {
+      var s = __atlState.localRetry[ep];
+      if (s) { s.timer = null; s.attempt++; __atlRunLocalRetry(ep); }
+    }, dly);
+  }
+}
+
+function __atlScheduleLocalRetry(d) {
+  if (!d || !d.endpointPath) return;
+  var ep = d.endpointPath;
+  var st = __atlState.localRetry[ep];
+  if (st && st.timer) return;
+  var ctx = __atlState.lastCtx;
+  var ap = (ctx && ctx.appPath) || '';
+  if (!st) st = { attempt: 0, timer: null, appPath: ap };
+  else { st.appPath = ap; }
+  __atlState.localRetry[ep] = st;
+  var delays = [1500, 3000, 5000, 8000, 12000, 20000];
+  var dly = delays[Math.min(st.attempt, delays.length - 1)];
+  st.timer = setTimeout(function () {
+    var s = __atlState.localRetry[ep];
+    if (!s) return;
+    s.timer = null;
+    s.attempt++;
+    __atlRunLocalRetry(ep);
+  }, dly);
+}
+
+function __atlInstallRecoveryHooks() {
+  if (window.__atlRecoveryHooks) return;
+  window.__atlRecoveryHooks = true;
+  try { document.addEventListener('visibilitychange', function () { if (!document.hidden) __atlCheckRecovery(true); }); } catch (e) {}
+  try { window.addEventListener('focus', function () { __atlCheckRecovery(true); }); } catch (e) {}
+  try {
+    var el = window.require && window.require('electron');
+    if (el && el.ipcRenderer && typeof el.ipcRenderer.on === 'function') {
+      el.ipcRenderer.on('tray-tooltip:refresh', function () { __atlCheckRecovery(true); });
+      el.ipcRenderer.on('featch-tary-menu', function () { __atlCheckRecovery(true); });
+    }
+  } catch (e) {}
+  setTimeout(function () { __atlCheckRecovery(true); }, 1200);
+  if (!window.__atlRecoveryInterval) window.__atlRecoveryInterval = setInterval(function () { __atlCheckRecovery(false); }, 30000);
 }
 
 function __atlBoot() {
@@ -285,15 +622,94 @@ function __atlBoot() {
     if (window.__atlBootDone) return true;
     window.__atlBootDone = true;
     if (gm.isOn) { try { gm.loadGameConfigs(); } catch (e) {} }
+    __atlInstallRecoveryHooks();
     return true;
   } catch (e) { return false; }
 }
+
+(function () {
+  try {
+    if (window.__atlRecoveryWrapped) return;
+    window.__atlRecoveryWrapped = true;
+    var origRefresh = I7e.prototype.refreshDevicesBeforeSwitch;
+    I7e.prototype.refreshDevicesBeforeSwitch = async function (e, t, a) {
+      try {
+        var list = [];
+        try { list = this.collectDevicesForSwitch(e) || []; } catch (err) { list = (this.deviceStore && this.deviceStore.devices) || []; }
+        var hasKb = false;
+        for (var i = 0; i < list.length; i++) if (list[i] && list[i].deviceType === Ho.KEYBOARD) { hasKb = true; break; }
+        if (!hasKb) {
+          if (Date.now() - __atlRecoveryState.lastScan > 4000) {
+            __atlRecoveryState.lastScan = Date.now();
+            try { await __atlTimeout(Vm.scan(), 8000); } catch (err) {}
+          }
+          try { list = (this.deviceStore && this.deviceStore.devices) || list; } catch (err) {}
+        }
+        for (var j = 0; j < list.length; j++) {
+          var d = list[j];
+          if (!d || d.deviceType !== Ho.KEYBOARD) continue;
+          if (a && !a.has(d.endpointPath)) continue;
+          if (!__atlNeedsRecovery(d)) continue;
+          var epPrev = d.endpointPath;
+          var stPrev = __atlRecoveryState.ep[epPrev];
+          if (stPrev && Date.now() < stPrev.nextAt) continue;
+          var attPrev = (stPrev && stPrev.attempts ? stPrev.attempts : 0) + 1;
+          try { await __atlRecoverDevice(d, attPrev, false); } catch (err) {}
+          var cur = __atlFindDevice(this.deviceStore, epPrev);
+          if (cur && !__atlNeedsRecovery(cur)) delete __atlRecoveryState.ep[epPrev];
+          else {
+            var nowPrev = Date.now();
+            __atlRecoveryState.ep[epPrev] = { attempts: attPrev, lastAt: nowPrev, nextAt: nowPrev + Math.max(10000, __atlRecoveryDelay(attPrev)) };
+          }
+        }
+      } catch (err) {}
+      return origRefresh.apply(this, arguments);
+    };
+    var applyTrack = new WeakMap();
+    var origSingle = I7e.prototype.applySingleDeviceConfig;
+    I7e.prototype.applySingleDeviceConfig = async function (device) {
+      var res;
+      try { res = await origSingle.apply(this, arguments); }
+      catch (err) {
+        if (device && device.deviceType === Ho.KEYBOARD) {
+          __atlMarkKbFailed(device);
+          var tr0 = applyTrack.get(this);
+          if (tr0) tr0.add(device.endpointPath);
+        }
+        throw err;
+      }
+      if (device && device.deviceType === Ho.KEYBOARD) {
+        if (res && res.success) __atlClearKbFailed(device.endpointPath);
+        else {
+          __atlMarkKbFailed(device);
+          var tr = applyTrack.get(this);
+          if (tr) tr.add(device.endpointPath);
+        }
+      }
+      return res;
+    };
+    var origApply = I7e.prototype.applyGameProfileNow;
+    I7e.prototype.applyGameProfileNow = async function () {
+      var set = new Set();
+      applyTrack.set(this, set);
+      try {
+        var pending = await origApply.apply(this, arguments);
+        if (Array.isArray(pending)) {
+          set.forEach(function (ep) { if (pending.indexOf(ep) < 0) pending.push(ep); });
+        }
+        return pending;
+      } finally {
+        if (applyTrack.get(this) === set) applyTrack.delete(this);
+      }
+    };
+  } catch (e) { console.warn('[ATL] recovery wrapper failed:', e); }
+})();
 
 try {
   window.__atlIsDeviceHidden = __atlIsDeviceHidden;
   window.__atlSetDeviceHidden = __atlSetDeviceHidden;
   window.__atlSetUiScale = __atlSetUiScale;
-  window.__atlLocal = { run: __atlGameLocal, state: __atlState, find: __atlFindProfile, pick: __atlPick, profiles: __atlProfiles, options: __atlOptions, applyById: __atlApplyById };
+  window.__atlLocal = { run: __atlGameLocal, state: __atlState, find: __atlFindProfile, pick: __atlPick, profiles: __atlProfiles, options: __atlOptions, applyById: __atlApplyById, recovery: __atlRecoveryState, recover: function () { return __atlCheckRecovery(true); } };
   if (!window.__atlBootTimer) {
     window.__atlBootTimer = setInterval(function () { if (__atlBoot()) { clearInterval(window.__atlBootTimer); window.__atlBootTimer = null; } }, 1000);
   }
