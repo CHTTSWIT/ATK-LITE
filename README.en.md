@@ -16,7 +16,7 @@
 
 ATK-LITE is a modified build based on ATK HUB 3.2.37. It provides automatic profile switching for games and applications, unlocks local profile linking for single-mode keyboards, trims unused modules and network features, and adds multilingual UI and interface customization.
 
-- Version: ATK-LITE Beta 1.0
+- Version: ATK-LITE V1.5.6
 - Repository: https://github.com/CHTTSWIT/ATK-LITE
 - Base version: ATK HUB 3.2.37
 
@@ -28,14 +28,6 @@ Download the following files from GitHub Releases:
 - `ATK-LITE-Scripts.zip`: One-click install and restore script package. Includes patch scripts, helper scripts, and original `app.asar` backups.
 
 ## Main Changes
-
-### Beta 1.0
-
-- Fixed the issue where keyboards could fail to activate after boot, showing only the receiver without battery status and preventing auto profile switching.
-- Added keyboard recovery checks and event triggers to reconnect and refresh online status and battery information when devices are not ready.
-- Added keyboard retry support for auto switching and local profile mapping, with automatic reapplication after device recovery or mouse activity.
-- Added automatic cleanup of browser cache and log cache during installation and updates.
-- Unified version display as ATK-LITE Beta 1.0 and skipped stable update prompts for Beta builds.
 
 ### Auto Switching and Game/App Linking
 
