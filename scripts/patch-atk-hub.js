@@ -38,6 +38,52 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
+const ATK_LITE_VERSION = '1.5.5';
+const ATK_LITE_UPD_CHANGELOG = {
+  '1.5.5': {
+    'zh-CN': '1、安装向导支持简体中文、繁體中文和 English 显示语言切换与语言包提醒\n2、新增任务栏电量显示时隐藏托盘 ATK-LITE 图标，默认开启\n3、发现新版本改为检测 ATK-LITE 项目 GitHub Release 并展示更新日志\n4、新增 UI 缩放与窗口尺寸位置保存，支持手动拖拽缩小窗口\n5、精简软件本体并移除广告、埋点与 ATK HUB 自带更新检测',
+    'zh-TW': '1、安裝精靈支援簡體中文、繁體中文和 English 顯示語言切換與語言包提醒\n2、新增工作列電量顯示時隱藏托盤 ATK-LITE 圖示，預設開啟\n3、發現新版本改為檢測 ATK-LITE 專案 GitHub Release 並顯示更新日誌\n4、新增 UI 縮放與視窗尺寸位置儲存，支援手動拖曳縮小視窗\n5、精簡軟體本體並移除廣告、埋點與 ATK HUB 自帶更新檢測',
+    'en-us': '1. Installer supports Simplified Chinese, Traditional Chinese, and English display language selection and language pack warning\n2. Added option to hide the ATK-LITE tray icon when taskbar battery display is enabled, enabled by default\n3. Changed update checks to the ATK-LITE GitHub Release with release notes\n4. Added UI scaling, window size and position persistence, and manual drag-to-shrink resizing\n5. Streamlined the app and removed ads, analytics, and ATK HUB built-in update checks'
+  }
+};
+const ATK_LITE_UPDATE_FN = `async function iD(){try{
+const __atlCur=${JSON.stringify(ATK_LITE_VERSION)};
+const __atlLogs=${JSON.stringify(ATK_LITE_UPD_CHANGELOG)};
+const __atlRepo="CHTTSWIT/ATK-LITE";
+const __atlRes=await fetch("https://api.github.com/repos/"+__atlRepo+"/releases/latest",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+if(!__atlRes||!__atlRes.ok)return;
+const __atlData=await __atlRes.json();
+const __atlTag=String(__atlData&&__atlData.tag_name||"").trim().replace(/^v/i,"");
+if(!__atlTag)return;
+const __atlParts=function(v){return String(v).split(".").map(function(n){return parseInt(n,10)||0})};
+const __atlNew=__atlParts(__atlTag),__atlNow=__atlParts(__atlCur);
+let __atlNewer=false;
+for(let __atlI=0;__atlI<Math.max(__atlNew.length,__atlNow.length);__atlI++){const __atlA=__atlNew[__atlI]||0,__atlB=__atlNow[__atlI]||0;if(__atlA>__atlB){__atlNewer=true;break}if(__atlA<__atlB)break}
+if(!__atlNewer)return;
+let __atlLocale="zh-CN";try{__atlLocale=localStorage.getItem("__locale")||"zh-CN"}catch(__atlE){}
+const __atlLang=__atlLocale==="en-us"?"en-us":(__atlLocale==="zh-TW"?"zh-TW":"zh-CN");
+let __atlLog="";
+if(__atlLogs[__atlTag]&&__atlLogs[__atlTag][__atlLang])__atlLog=__atlLogs[__atlTag][__atlLang];
+if(!__atlLog&&__atlLogs[__atlTag]&&__atlLogs[__atlTag]["zh-CN"])__atlLog=__atlLogs[__atlTag]["zh-CN"];
+if(!__atlLog){
+const __atlLines=String(__atlData.body||"").split(/\\r?\\n/);
+let __atlStart=0;
+if(__atlLang==="en-us"){const __atlSep=__atlLines.findIndex(function(x){return x.trim()==="---"});if(__atlSep>=0)__atlStart=__atlSep+1}
+const __atlItems=[];
+for(let __atlJ=__atlStart;__atlJ<__atlLines.length;__atlJ++){
+const __atlLn=__atlLines[__atlJ].trim();
+if(__atlLang!=="en-us"&&__atlLn==="---")break;
+if(__atlLn.indexOf("- ")!==0)continue;
+__atlItems.push(__atlLn.slice(2).trim());
+if(__atlItems.length>=6)break
+}
+if(__atlLang==="en-us")__atlLog=__atlItems.map(function(x,__atlK){return (__atlK+1)+". "+x}).join("\\n");
+else __atlLog=__atlItems.map(function(x,__atlK){return (__atlK+1)+"、"+x}).join("\\n")
+}
+let __atlDl=__atlData.html_url||("https://github.com/"+__atlRepo+"/releases/tag/v"+__atlTag);
+try{const __atlAssets=Array.isArray(__atlData.assets)?__atlData.assets:[];const __atlAsset=__atlAssets.find(function(x){return x&&x.name==="ATK-LITE-Setup.exe"})||__atlAssets.find(function(x){return x&&/setup.*\\.exe$/i.test(x.name||"")});if(__atlAsset&&__atlAsset.browser_download_url)__atlDl=__atlAsset.browser_download_url}catch(__atlE2){}
+return {version:__atlTag,appVersion:"",description:__atlLog,downloadPath:__atlDl}
+}catch(__atlErr){return}}`;
 const COPYRIGHT_LINK_V1 = 've("div",G3t,[ve("a",{href:"' + ATK_REPO_URL + '",target:"_blank",rel:"noopener noreferrer",style:{color:"inherit",textDecoration:"underline",cursor:"pointer"},onClick:t=>{t.preventDefault(),window.open("' + ATK_REPO_URL + '")}},j("' + ATK_REPO_URL + '"),1)],1)';
 const COPYRIGHT_LINK = 've("div",G3t,[ve("a",{href:"' + ATK_REPO_URL + '",target:"_blank",rel:"noopener noreferrer",title:"' + ATK_REPO_URL + '",style:{color:"inherit",textDecoration:"underline",cursor:"pointer"},onClick:t=>{t.preventDefault(),window.open("' + ATK_REPO_URL + '")}},j(m(t)("atkLite.repoLink")),1)])';
 const CONFIG_MINLEN_OLD = 'enforceMaxLength:!0,minLength:3,maxLength:16';
@@ -97,7 +143,7 @@ const UI_EXTRA = [
   ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.5.0");', 'Ke=we(()=>"ATK-LITE V1.5.0")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.5.5");', 'Ke=we(()=>"ATK-LITE V1.5.5")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
   ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
   ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
@@ -107,6 +153,10 @@ const UI_EXTRA = [
   ['n.value?Ne("",!0):(Se(),pe("section",b3t,[ve("div",w3t,j(m(t)("setting.windowCloseBehavior")),1),Z(Ane,', 'n.value?Ne("",!0):(Se(),ve("div",{class:"mt-[16px]"},[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),P.value.enable?(Se(),pe("div",T3t,[ve("span",null,j(m(t)("setting.lowChargeTips1")),1),Z(_,{modelValue:P.value.level,"onUpdate:modelValue":a[10]||(a[10]=e=>P.value.level=e),max:99,min:1,step:1,style:{width:"80px"}},{suffix:Ee(()=>[...a[28]||(a[28]=[Q(" %",-1)])]),_:1},8,["modelValue"]),ve("span",null,j(m(t)("setting.lowChargeTips2")),1)])):Ne("",!0)])),n.value?Ne("",!0):(Se(),pe("details",{key:4,class:"close-behavior",open:!0},[ve("summary",{class:"close-behavior__summary"},[ve("span",w3t,j(m(t)("setting.windowCloseBehavior")),1),ve("span",{class:"close-behavior__toggle","aria-hidden":"true"},"▾")]),Z(Ane,', 'class:"close-behavior__summary"'],
   ['Z(nv,{"segment-options":me.value,"segment-value":m(M).theme,size:"small",onChange:ye},null,8,["segment-options","segment-value"])])])]),_:1}', 'Z(nv,{"segment-options":me.value,"segment-value":m(M).theme,size:"small",onChange:ye},null,8,["segment-options","segment-value"])])]),ve("div",{class:"mt-[16px] grid grid-cols-2 gap-4 w-full"},[ve("div",{class:"flex flex-col gap-2 w-full"},[ve("span",{class:"setting-label"},j(m(t)("atkLite.uiScaleTitle")),1),Z(nv,{"segment-options":[{"label":"55%",value:55},{"label":"65%",value:65},{"label":"75%",value:75},{"label":"85%",value:85},{"label":"95%",value:95},{"label":"100%",value:100}],"segment-value":__atlUiScale().value,size:"small",onChange:e=>window.__atlSetUiScale(e)},null,8,["segment-value"])])])]),_:1}', 'atkLite.uiScaleTitle'],
   ['Z(G7,{id:"System",header:m(t)(m(li).system),blur:""}', 'Z(G7,{id:"System",header:"atkLite.systemTitle",blur:""}', 'Z(G7,{id:"System",header:"atkLite.systemTitle",blur:""}'],
+  ['async function iD(){return Ud.get(`https://api.vxe.com/v1/device/update/${uo()}/version`).then(e=>e.data.data).catch(()=>{})}', ATK_LITE_UPDATE_FN, 'async function iD(){try{'],
+  ['const k=y(!1);async function x(e){if(!i.value||!ne.value||k.value||p.value||"boolean"!=typeof e)return;const a=o.value;o.value=e,k.value=!0;try{await Zi("setSetting",{taskbarBatteryEnabled:e}),await h()}catch{o.value=a,rh.error(t("setting.taskbarBatterySaveFailed"))}finally{k.value=!1}}', 'const k=y(!1),atlHideTray=y(!0),atlHideTrayBusy=y(!1);async function x(e){if(!i.value||!ne.value||k.value||p.value||"boolean"!=typeof e)return;const a=o.value;o.value=e,k.value=!0;try{await Zi("setSetting",{taskbarBatteryEnabled:e}),await h()}catch{o.value=a,rh.error(t("setting.taskbarBatterySaveFailed"))}finally{k.value=!1}}async function atlSetHideTray(e){if(!i.value||!ne.value||atlHideTrayBusy.value||p.value||"boolean"!=typeof e)return;const a=atlHideTray.value;atlHideTray.value=e;atlHideTrayBusy.value=!0;try{await Zi("setSetting",{taskbarBatteryHideTrayIcon:e})}catch{atlHideTray.value=a,rh.error(t("setting.taskbarBatterySaveFailed"))}finally{atlHideTrayBusy.value=!1}}', 'atlHideTrayBusy=y(!1)'],
+  ['o.value=i.value&&!0===e.taskbarBatteryEnabled,l.value=', 'o.value=i.value&&!0===e.taskbarBatteryEnabled,atlHideTray.value=!1!==e.taskbarBatteryHideTrayIcon,l.value=', 'atlHideTray.value=!1!==e.taskbarBatteryHideTrayIcon'],
+  ['onChange:x},null,8,["selected","disabled","loading"])])):Ne("",!0),i.value&&o.value?(Se(),pe("section",l3t,[', 'onChange:x},null,8,["selected","disabled","loading"])])):Ne("",!0),i.value&&o.value?(Se(),pe("div",{key:"atlHideTray",class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",null,[ve("div",{class:"setting-label",id:"atl-hide-tray-title"},j(m(t)("atkLite.hideTrayTitle")),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]",id:"atl-hide-tray-hint"},j(m(t)("atkLite.hideTrayHint")),1)]),Z(Gd,{selected:atlHideTray.value,disabled:!ne.value||atlHideTrayBusy.value||p.value,loading:atlHideTrayBusy.value,"aria-labelledby":"atl-hide-tray-title","aria-describedby":"atl-hide-tray-hint",onChange:atlSetHideTray},null,8,["selected","disabled","loading"])])):Ne("",!0),i.value&&o.value?(Se(),pe("section",l3t,[', 'atl-hide-tray-title'],
   ...FONT_FIX
 ];
 const UI_REMOVE_OPS = [
@@ -162,6 +212,8 @@ const ATK_LITE_I18N = {
       deviceHideTitle: "设备隐藏管理",
       deviceHideDesc: "这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。",
       deviceHideEmpty: "当前主页暂无设备",
+      hideTrayTitle: "隐藏托盘图标",
+      hideTrayHint: "开启任务栏电量显示后，隐藏托盘中的 ATK-LITE 图标（默认开启）。",
       defaultConfigName: "配置{id}",
       profileNotFound: "本地配置不存在或已被删除",
       deviceUnsupported: "设备不支持本地配置写入",
@@ -183,6 +235,8 @@ const ATK_LITE_I18N = {
       deviceHideTitle: "裝置隱藏管理",
       deviceHideDesc: "這裡讀取首頁上的全部裝置。開啟開關後，該裝置會在首頁和「關聯遊戲/應用程式」等頁面中隱藏，不影響裝置連線與自動切換。",
       deviceHideEmpty: "目前首頁暫無裝置",
+      hideTrayTitle: "隱藏托盤圖示",
+      hideTrayHint: "開啟工作列電量顯示後，隱藏托盤中的 ATK-LITE 圖示（預設開啟）。",
       defaultConfigName: "配置{id}",
       profileNotFound: "本地配置不存在或已被刪除",
       deviceUnsupported: "裝置不支援本地配置寫入",
@@ -204,6 +258,8 @@ const ATK_LITE_I18N = {
       deviceHideTitle: "Device Visibility",
       deviceHideDesc: "Lists all devices on the Home page. When the switch is on, the device is hidden on the Home page, in Link Game/App, and on similar pages. Device connection and auto-switching are not affected.",
       deviceHideEmpty: "No devices on the Home page",
+      hideTrayTitle: "Hide tray icon",
+      hideTrayHint: "Hide the ATK-LITE icon in the system tray while taskbar battery display is enabled (on by default).",
       defaultConfigName: "Config {id}",
       profileNotFound: "Local configuration does not exist or has been deleted",
       deviceUnsupported: "This device does not support writing local configurations",
@@ -362,38 +418,48 @@ const ATK_LITE_I18N = {
 };
 const UI_LEAF_TEXT_PATCHES = {
   'static/zh-CN-CJ5obsiw.js': [
-    ['default:"默认",exist:"该应用已存在，请删除后再添加"', 'default:"桌面",exist:"该应用已存在，请删除后再添加"']
+    ['default:"默认",exist:"该应用已存在，请删除后再添加"', 'default:"桌面",exist:"该应用已存在，请删除后再添加"'],
+    ['aboutAtkHub:"关于ATK HUB"', 'aboutAtkHub:"关于ATK-LITE"']
   ],
   'static/zh-TW-DuhGdDFq.js': [
     ['added:"已添加",default:"預設"', 'added:"已添加",default:"桌面"'],
     ['disabledReason:"在\uFFFD\uFFFD備配置頁面時，', 'disabledReason:"在設備配置頁面時，'],
     ['connectReportRateSub:"當滑鼠連接到接收器時，會依據不\uFFFD\uFFFD\uFFFD輪詢率對應的顏色點亮：', 'connectReportRateSub:"當滑鼠連接到接收器時，會依據不同輪詢率對應的顏色點亮：'],
     ['lowChargeTipsHelp2:"為持續\uFFFD\uFFFD測並保障設備電量穩定，', 'lowChargeTipsHelp2:"為持續監測並保障設備電量穩定，'],
-    ['fontCurrentFile:"當前\uFFFD\uFFFD\uFFFD案",', 'fontCurrentFile:"當前檔案",']
+    ['fontCurrentFile:"當前\uFFFD\uFFFD\uFFFD案",', 'fontCurrentFile:"當前檔案",'],
+    ['aboutAtkHub:"關於ATK HUB"', 'aboutAtkHub:"關於ATK-LITE"']
   ],
   'static/en-us-BKWcahuj.js': [
-    ['added:"Added",default:"Default"', 'added:"Added",default:"Desktop"']
+    ['added:"Added",default:"Default"', 'added:"Added",default:"Desktop"'],
+    ['aboutAtkHub:"About ATK HUB"', 'aboutAtkHub:"About ATK-LITE"']
   ],
   'static/ja-jp-D9zlUDoS.js': [
-    ['added:"追加済み",default:"デフォルト"', 'added:"追加済み",default:"デスクトップ"']
+    ['added:"追加済み",default:"デフォルト"', 'added:"追加済み",default:"デスクトップ"'],
+    ['aboutAtkHub:"ATK HUBについて"', 'aboutAtkHub:"ATK-LITEについて"']
   ],
   'static/ko-KR-jB6vSTSg.js': [
-    ['added:"추가됨",default:"기본"', 'added:"추가됨",default:"데스크톱"']
+    ['added:"추가됨",default:"기본"', 'added:"추가됨",default:"데스크톱"'],
+    ['aboutAtkHub:"ATK HUB 정보"', 'aboutAtkHub:"ATK-LITE 정보"']
   ],
   'static/de-DE-olnMdtV-.js': [
-    ['added:"Hinzugefügt",default:"Standard"', 'added:"Hinzugefügt",default:"Desktop"']
+    ['added:"Hinzugefügt",default:"Standard"', 'added:"Hinzugefügt",default:"Desktop"'],
+    ['aboutAtkHub:"Über ATK HUB"', 'aboutAtkHub:"Über ATK-LITE"']
   ],
   'static/fr-CKAVHcaG.js': [
-    ['added:"Ajouté",default:"Par défaut"', 'added:"Ajouté",default:"Bureau"']
+    ['added:"Ajouté",default:"Par défaut"', 'added:"Ajouté",default:"Bureau"'],
+    ["aboutAtkHub:\"À propos d'ATK HUB\"", "aboutAtkHub:\"À propos d'ATK-LITE\""]
   ],
   'static/pt-BR-C82oaoA0.js': [
-    ['added:"Adicionado",default:"Padrão"', 'added:"Adicionado",default:"Área de Trabalho"']
+    ['added:"Adicionado",default:"Padrão"', 'added:"Adicionado",default:"Área de Trabalho"'],
+    ['aboutAtkHub:"Sobre o ATK HUB"', 'aboutAtkHub:"Sobre o ATK-LITE"']
   ],
   'static/RU-CZHyrCbL.js': [
-    ['added:"Добавлено",default:"По умолчанию"', 'added:"Добавлено",default:"Рабочий стол"']
+    ['added:"Добавлено",default:"По умолчанию"', 'added:"Добавлено",default:"Рабочий стол"'],
+    ['aboutAtkHub:"О ATK HUB"', 'aboutAtkHub:"О ATK-LITE"']
   ],
   'static/tr-TR-I1Cq1Ucj.js': [
-    ['added:"Eklendi",default:"Varsayılan"', 'added:"Eklendi",default:"Masaüstü"']
+    ['added:"Eklendi",default:"Varsayılan"', 'added:"Eklendi",default:"Masaüstü"'],
+    ['aboutAtkHub:"ATK HUB Hakkında"', 'aboutAtkHub:"ATK-LITE Hakkında"']
   ]
 };
 const I18N_CHUNK_FILE = 'static/i18n-BY-wi8XQ.js';
@@ -412,6 +478,33 @@ function applyI18nChunk(text) {
   if (out.includes(I18N_SWITCH_ANCHOR)) out = out.split(I18N_SWITCH_ANCHOR).join(I18N_SWITCH_REPLACED);
   if (!out.includes(I18N_SWITCH_REPLACED)) throw new Error('i18n switch anchor missing');
   return out;
+}
+const UI_SEGMENT_FILE = 'static/atk-segment-BNSFfy0O.js';
+const UI_SEGMENT_SETUP_ANCHOR = 'setup(e,{emit:s}){const u=e,c=s,';
+const UI_SEGMENT_SETUP_REPLACED = 'setup(e,{emit:s}){const __atlLoc=P({useScope:"global"}).locale;const u=e,c=s,';
+const UI_SEGMENT_WATCH_ANCHOR = 'return j(C,F),f(z,F),f(()=>u.modelValue,';
+const UI_SEGMENT_WATCH_REPLACED = 'return j(C,F),f(z,F),f(__atlLoc,()=>{F()},{flush:"post"}),f(()=>u.modelValue,';
+function applySegmentPatch(text) {
+  let out = text;
+  if (!out.includes(UI_SEGMENT_SETUP_REPLACED)) {
+    const cnt = out.split(UI_SEGMENT_SETUP_ANCHOR).length - 1;
+    if (cnt !== 1) throw new Error('segment setup anchor count mismatch: ' + cnt);
+    out = out.split(UI_SEGMENT_SETUP_ANCHOR).join(UI_SEGMENT_SETUP_REPLACED);
+  }
+  if (!out.includes(UI_SEGMENT_WATCH_REPLACED)) {
+    const cnt = out.split(UI_SEGMENT_WATCH_ANCHOR).length - 1;
+    if (cnt !== 1) throw new Error('segment watch anchor count mismatch: ' + cnt);
+    out = out.split(UI_SEGMENT_WATCH_ANCHOR).join(UI_SEGMENT_WATCH_REPLACED);
+  }
+  return out;
+}
+function uiSegmentStatusOf(buf, header, base) {
+  const leaf = getLeaf(header, UI_SEGMENT_FILE);
+  if (!leaf) return 'missing';
+  const text = readLeaf(buf, base, { p: UI_SEGMENT_FILE, node: leaf }).toString('utf8');
+  if (text.includes(UI_SEGMENT_SETUP_REPLACED) && text.includes(UI_SEGMENT_WATCH_REPLACED)) return 'patched';
+  if (text.includes(UI_SEGMENT_SETUP_ANCHOR) && text.includes(UI_SEGMENT_WATCH_ANCHOR)) return 'original';
+  return 'partial';
 }
 function localizeInjectedUi(out) {
   const reps = [
@@ -547,7 +640,12 @@ const BOOT_PATCHES = [
   [',Q(Zn,{content:r(i).enabled?r(U)(r(Zt).exitDemoMode):r(U)(r(Zt).experienceDemoMode),"z-index":9999,placement:"top","popper-class":"no-border-tooltip-shadow"},{default:At(()=>[r(i).enabled?(ht(),Ge("div",{key:0,class:"demo-capsule",onClick:Be},[Q(Va,{class:"icon icon-white",name:"v3-common-presentation"}),We("span",null,H(r(U)(r(Zt).exitDemo)),1)])):(ht(),Lt(Va,{key:1,class:"icon",name:"v3-common-presentation",onClick:Be}))]),_:1},8,["content"])', ''],
   [',Q(Zn,{content:r(U)("themeSet.personalizationTitle"),"z-index":9999,placement:"top","popper-class":"no-border-tooltip-shadow"},{default:At(()=>[Q(Va,{id:"layout-header-theme-set",class:"icon",name:"v3-common-theme",onClick:t[2]||(t[2]=e=>r(s).push({name:"Themeset"}))})]),_:1},8,["content"])', ''],
   ['Q(hc,{blocked:V.value||Y.value||ee.value},null,8,["blocked"]),', '', ''],
-  ['async function Ms(e){var t;const{data:a}=await sa.get("/messages",{params:{platform:"HUB",limit:100,...e?{cursor:e}:{}}});if(200!==a.statusCode||!Array.isArray(null===(t=a.data)||void 0===t?void 0:t.items))throw new Error(a.message||"获取消息失败");return a.data}', 'async function Ms(e){return{items:[],hasMore:!1,nextCursor:null}}', 'async function Ms(e){return{items:[],hasMore:!1,nextCursor:null}}']
+  ['async function Ms(e){var t;const{data:a}=await sa.get("/messages",{params:{platform:"HUB",limit:100,...e?{cursor:e}:{}}});if(200!==a.statusCode||!Array.isArray(null===(t=a.data)||void 0===t?void 0:t.items))throw new Error(a.message||"获取消息失败");return a.data}', 'async function Ms(e){return{items:[],hasMore:!1,nextCursor:null}}', 'async function Ms(e){return{items:[],hasMore:!1,nextCursor:null}}'],
+  ['async function Pe(){if(!ne&&!i.enabled)if(ae&&Date.now()-oe<2e3)Te();else{ne=!0;try{const e=await si();if(!e)return;if(ae=e,oe=Date.now(),localStorage.setItem("version",JSON.stringify(e)),G.value=e.version,q.value=e.appVersion,j.value=e.description,K.value=e.downloadPath,parseInt(q.value)>parseInt($.value))return Z.value=!0,void Te();await sn("appVersion")<$.value&&(Z.value=!0),Te()}catch(e){console.warn("检查应用更新失败:",e)}finally{ne=!1}}}', 'async function Pe(){if(!ne&&!i.enabled)if(ae&&Date.now()-oe<2e3)Te();else{ne=!0;try{const e=await si();if(!e){try{localStorage.removeItem("version")}catch(x){}return}ae=e;oe=Date.now();localStorage.setItem("version",JSON.stringify(e));G.value=e.version;q.value=e.appVersion||"";j.value=e.description||"";K.value=e.downloadPath||"";Z.value=!0;Te()}catch(e){console.warn("检查应用更新失败:",e)}finally{ne=!1}}}'],
+  ['async function Le(){const e=localStorage.getItem("version");e&&(Ie(),Y.value=!0,await sn("startUpdate",e))}', 'async function Le(){try{const e=JSON.parse(localStorage.getItem("version")||"null");if(!e||!e.downloadPath)return;Z.value=!1;De();const t=e.downloadPath;window.shell&&window.shell.openExternal?window.shell.openExternal(t):window.open(t,"_blank")}catch(e){}}'],
+  ['a[2]||(a[2]=te(" ATK HUB",-1))', 'a[2]||(a[2]=te(" ATK-LITE",-1))'],
+  ['We("span",{class:"hub-exit-eyebrow"},"ATK HUB",-1)', 'We("span",{class:"hub-exit-eyebrow"},"ATK-LITE",-1)'],
+  ['t[5]||(t[5]=We("div",{class:"text-[14px] text-[--color-text-head-100]"},"ATK HUB",-1))', 't[5]||(t[5]=We("div",{class:"text-[14px] text-[--color-text-head-100]"},"ATK-LITE",-1))']
 ];
 const BOOT_MARK = '!1?(ht(),Lt(Zn,{key:7,content:r(U)("mainRouter.pluginMarket")';
 
@@ -557,6 +655,8 @@ const MAIN_REPLACED = 'matchAppName(e){var i;const r=e.split("\\\\").pop().repla
 const MAIN_MARK = 'rl=r.toLowerCase()';
 const MAIN_EXTRA = [
   ['width:1440,height:840,minWidth:1440,minHeight:840', 'width:1440,height:840,minWidth:960,minHeight:600', 'minWidth:960,minHeight:600'],
+  ['width:1440,height:840,minWidth:960,minHeight:600', '...__atlWindowBounds(),minWidth:960,minHeight:600', '...__atlWindowBounds(),minWidth:960,minHeight:600'],
+  ['P7(exports.browserWindow)', '((w)=>{__atlBindWin(w);P7(w)})(exports.browserWindow)', '__atlBindWin(w)'],
   ['if (!Inside(region, bar)) { complete = false; continue; }', 'if (region == null || region.width <= 0 || region.height <= 0) continue;\n        if (region == null || !Inside(region, bar)) { complete = false; continue; }', 'if (region == null || !Inside(region, bar))'],
   ['function hf(){try{return((Kt==null?void 0:Kt())??{}).keyboardLockHintEnabled===!0}catch{return!1}}', 'function hf(){return!1}', 'function hf(){return!1}'],
   ['refreshGlobalHubHotkey(){if(!I.app.isReady())return;', 'refreshGlobalHubHotkey(){return;if(!I.app.isReady())return;', 'refreshGlobalHubHotkey(){return;'],
@@ -581,7 +681,10 @@ const MAIN_EXTRA = [
   ['this.tray.setToolTip(["ATK HUB",...s]', 'this.tray.setToolTip(["ATK-LITE",...s]', 'this.tray.setToolTip(["ATK-LITE",...s]'],
   ['async enable(){this.service(["auto-launch","enable"]),this.deleteLegacyTask(),Me.info(Du,"Enabled via Windows service")}', 'async enable(){let s="";try{s=this.service(["status"],!0)}catch{}s==="installed"||this.service(["install","--app",I.app.getPath("exe"),"--start"]);this.service(["auto-launch","enable"]);this.service(["start"]);this.deleteLegacyTask();Me.info(Du,"Enabled via Windows service")}', 'this.service(["auto-launch","enable"]);this.service(["start"])'],
   ['async isEnabled(){try{return this.service(["auto-launch","status"],!0)==="enabled"}catch{return!1}}', 'async isEnabled(){try{return this.service(["auto-launch","status"],!0)==="enabled"&&this.service(["status"],!0)==="installed"}catch{return!1}}', 'this.service(["auto-launch","status"],!0)==="enabled"&&this.service(["status"],!0)==="installed"'],
-  ['I.app.on("second-instance",(e,n)=>{if(exports.browserWindow&&!exports.browserWindow.isDestroyed()){', 'I.app.on("second-instance",(e,n)=>{if(n.includes("--hidden"))return;if(exports.browserWindow&&!exports.browserWindow.isDestroyed()){', 'second-instance",(e,n)=>{if(n.includes("--hidden"))return;']
+  ['I.app.on("second-instance",(e,n)=>{if(exports.browserWindow&&!exports.browserWindow.isDestroyed()){', 'I.app.on("second-instance",(e,n)=>{if(n.includes("--hidden"))return;if(exports.browserWindow&&!exports.browserWindow.isDestroyed()){', 'second-instance",(e,n)=>{if(n.includes("--hidden"))return;'],
+  ['e.taskbarBatteryEnabled=wt.platform()==="win32"&&e.taskbarBatteryEnabled===!0,e.taskbarBatteryPosition=Wg(e.taskbarBatteryPosition),e.performanceMode=e.performanceMode===!0', 'e.taskbarBatteryEnabled=wt.platform()==="win32"&&e.taskbarBatteryEnabled===!0,e.taskbarBatteryPosition=Wg(e.taskbarBatteryPosition),e.taskbarBatteryHideTrayIcon=e.taskbarBatteryHideTrayIcon!==!1,e.performanceMode=e.performanceMode===!0', 'e.taskbarBatteryHideTrayIcon=e.taskbarBatteryHideTrayIcon!==!1'],
+  ['r.taskbarBatteryEnabled=wt.platform()==="win32"&&r.taskbarBatteryEnabled===!0,r.taskbarBatteryPosition=Wg(r.taskbarBatteryPosition),r.performanceMode=r.performanceMode===!0,vt.set({setting:r}),Cs.setPosition(r.taskbarBatteryPosition),Cs.setEnabled(r.taskbarBatteryEnabled),this.refreshGlobalHubHotkey()', 'r.taskbarBatteryEnabled=wt.platform()==="win32"&&r.taskbarBatteryEnabled===!0,r.taskbarBatteryPosition=Wg(r.taskbarBatteryPosition),r.taskbarBatteryHideTrayIcon=r.taskbarBatteryHideTrayIcon!==!1,r.performanceMode=r.performanceMode===!0,vt.set({setting:r}),Cs.setPosition(r.taskbarBatteryPosition),Cs.setEnabled(r.taskbarBatteryEnabled),__atlApplyTrayVisibility(),this.refreshGlobalHubHotkey()', 'r.taskbarBatteryHideTrayIcon=r.taskbarBatteryHideTrayIcon!==!1'],
+  ['this.tray.on("click",e),this.tray.on("double-click",e)}', 'this.tray.on("click",e),this.tray.on("double-click",e),globalThis.__atlTrayOwner=this,__atlApplyTrayVisibility()}', 'globalThis.__atlTrayOwner=this,__atlApplyTrayVisibility()}']
 ];
 const MAIN_DROP_MODULES = ['@leafer-editor', '@leafer-in', '@leafer-ui', '@leafer', '@napi-rs', 'atk-game-helper', 'leafer-ui', 'music-rhythm-node', 'electron-as-wallpaper-atk'];
 const MAIN_DROP_UNPACKED = ['@napi-rs', 'atk-game-helper', 'music-rhythm-node', 'electron-as-wallpaper-atk'];
@@ -589,6 +692,86 @@ const MAIN_DROP_FILES = ['dist/wallpaper', 'dist-electron/preload/wallpaper-engi
 const MAIN_WALLPAPER_MARK = 'const St=new Proxy({},{get:function(){return function(){return null}}});';
 const MAIN_BLOCKED = ['plugin-exe-probe', 'plugin-exe-install', 'plugin-exe-launch', 'plugin-exe-is-running', 'plugin-exe-quit', 'plugin-exe-uninstall', 'plugin-install-bundle', 'plugin-get-pc-script-renderer-path', 'plugin-bundle-has-pc-script-renderer', 'plugin-id-has-pc-script-renderer', 'plugin-remove-installed-files', 'pc-script:start', 'pc-script:stop', 'pc-script:status', 'pc-script:get-state', 'pc-script:save-and-apply', 'pc-script:validate-lua-script', 'pc-script:debug-move', 'pc-script:probe-keys', 'pc-script:get-console-logs', 'pc-script:clear-console-logs', 'pc-script:peek-error', 'pc-script:import-lua-file', 'pc-script:export-lua-file', 'wallpaper:reload', 'wallpaper:import', 'wallpaper:download', 'wallpaper:cancel-download', 'wallpaper:get-downloaded', 'wallpaper:is-downloaded', 'wallpaper:delete', 'wallpaper:apply', 'wallpaper:clear', 'wallpaper:get-current', 'wallpaper:get-applied-monitors', 'wallpaper:get-displays', 'wallpaper:update-brightness', 'wallpaper:update-style', 'wallpaper:list', 'wallpaper:html-ready'];
 const MAIN_PLUGIN_MARK = '__atlBlocked';
+const MAIN_WIN_MARK = 'function __atlWindowStatePath()';
+const MAIN_WIN_HELPER = `
+function __atlWindowStatePath(){return ee.join(I.app.getPath("userData"),"window-state.json")}
+function __atlWindowBounds(){
+  var def={width:1440,height:840};
+  try{
+    var st=JSON.parse(le.readFileSync(__atlWindowStatePath(),"utf8"));
+    var w=Number(st.width),h=Number(st.height);
+    if(!Number.isFinite(w)||!Number.isFinite(h))return def;
+    var ds=I.screen.getAllDisplays(),maxW=960,maxH=600;
+    for(var i=0;i<ds.length;i++){maxW=Math.max(maxW,ds[i].workArea.width);maxH=Math.max(maxH,ds[i].workArea.height)}
+    w=Math.min(Math.max(960,Math.round(w)),maxW);
+    h=Math.min(Math.max(600,Math.round(h)),maxH);
+    var out={width:w,height:h},x=Number(st.x),y=Number(st.y);
+    if(Number.isFinite(x)&&Number.isFinite(y)){
+      x=Math.round(x);
+      y=Math.round(y);
+      for(var j=0;j<ds.length;j++){
+        var a=ds[j].workArea;
+        if(x<a.x+a.width-100&&x+w>a.x+100&&y>=a.y-20&&y<a.y+a.height-100){out.x=x;out.y=y;break}
+      }
+    }
+    return out
+  }catch(e){return def}
+}
+function __atlTrayShouldHide(){
+  try{
+    if(process.platform!=="win32")return false;
+    var s=vt.get("setting",{})||{};
+    return s.taskbarBatteryEnabled===true&&s.taskbarBatteryHideTrayIcon!==false
+  }catch(e){return false}
+}
+function __atlCreateTray(owner){
+  if(!owner||owner.tray&&!owner.tray.isDestroyed())return;
+  owner.tray=new I.Tray(owner.trayIcon);
+  owner.tray.setToolTip("ATK-LITE");
+  owner.tray.on("mouse-enter",function(){pi("tray-tooltip:refresh",{type:""})});
+  owner.tray.on("right-click",function(n,r){_N.showAt(r)});
+  var open=function(){owner.wakeMainWindow()};
+  owner.tray.on("click",open);
+  owner.tray.on("double-click",open);
+  globalThis.__atlTrayOwner=owner
+}
+function __atlApplyTrayVisibility(){
+  try{
+    var owner=globalThis.__atlTrayOwner;
+    if(!owner)return;
+    if(__atlTrayShouldHide()){
+      if(owner.tray&&!owner.tray.isDestroyed())owner.tray.destroy();
+      globalThis.__atlTrayHidden=true
+    }else{
+      if(!owner.tray||owner.tray.isDestroyed())__atlCreateTray(owner);
+      globalThis.__atlTrayHidden=false
+    }
+  }catch(e){}
+}
+function __atlBindWin(win){
+  if(!win||win.__atlWinBound)return;
+  win.__atlWinBound=!0;
+  var timer=null;
+  var save=function(){
+    try{
+      if(win.isDestroyed())return;
+      var b=win.isMaximized()||win.isFullScreen()||win.isMinimized()?win.getNormalBounds():win.getBounds();
+      var data={x:Math.round(b.x),y:Math.round(b.y),width:Math.max(960,Math.round(b.width)),height:Math.max(600,Math.round(b.height))};
+      le.writeFileSync(__atlWindowStatePath(),JSON.stringify(data),"utf8")
+    }catch(e){}
+  };
+  var schedule=function(){
+    if(win.isDestroyed()||win.isMinimized())return;
+    clearTimeout(timer);
+    timer=setTimeout(save,200)
+  };
+  win.on("resize",schedule);
+  win.on("move",schedule);
+  win.on("maximize",schedule);
+  win.on("unmaximize",schedule);
+  win.on("close",function(){clearTimeout(timer);save()})
+}
+`;
 const BLOCK = 4194304;
 
 function parseAsar(buf) {
@@ -745,11 +928,13 @@ function mainStatusOf(text) {
   const hasMark = text.includes(MAIN_MARK);
   const hasPlugin = text.includes(MAIN_PLUGIN_MARK) && text.includes(JSON.stringify(MAIN_BLOCKED));
   const hasWallpaper = text.includes(MAIN_WALLPAPER_MARK);
+  const hasWin = text.includes(MAIN_WIN_MARK);
+  const origWin = text.includes('width:1440,height:840,minWidth:1440,minHeight:840') && text.includes('),P7(exports.browserWindow),process.platform==="win32"&&Q4(exports.browserWindow)');
   const left = MAIN_EXTRA.filter(([a]) => text.includes(a)).length;
   let marks = true;
   for (const [a, b, m] of MAIN_EXTRA) if (text.includes(a) || !text.includes(m)) marks = false;
-  if (hasMark && hasPlugin && hasWallpaper && left === 0 && marks) return 'patched';
-  if (!hasMark && !hasPlugin && text.includes(MAIN_ANCHOR) && left === MAIN_EXTRA.length) return 'original';
+  if (hasMark && hasPlugin && hasWallpaper && hasWin && left === 0 && marks) return 'patched';
+  if (!hasMark && !hasPlugin && text.includes(MAIN_ANCHOR) && origWin && left >= MAIN_EXTRA.length - 1) return 'original';
   return 'partial';
 }
 
@@ -810,7 +995,7 @@ function restoreUnpacked(c) {
 }
 
 function statusOf(c) {
-  if (!fs.existsSync(c.file)) return c.kind === 'main' ? { main: 'missing', modules: 'missing', unpacked: 'missing' } : { route: 'missing', local: 'missing', page: 'missing', extra: 'missing', html: 'missing', files: 'missing', boot: 'missing', i18n: 'missing' };
+  if (!fs.existsSync(c.file)) return c.kind === 'main' ? { main: 'missing', modules: 'missing', unpacked: 'missing' } : { route: 'missing', local: 'missing', page: 'missing', extra: 'missing', html: 'missing', files: 'missing', boot: 'missing', i18n: 'missing', segment: 'missing' };
   const buf = fs.readFileSync(c.file);
   const { header, base } = parseAsar(buf);
   if (c.kind === 'main') {
@@ -844,18 +1029,20 @@ function statusOf(c) {
   const bootHit = findBootLeaf(buf, header, base);
   const boot = bootHit ? bootStatusOf(bootHit.text) : 'pattern-not-found';
   const i18n = uiI18nStatusOf(buf, header, base);
-  if (!hit) return { route: 'pattern-not-found', local: 'pattern-not-found', page: 'pattern-not-found', extra: 'pattern-not-found', html, files, boot, i18n };
+  const segment = uiSegmentStatusOf(buf, header, base);
+  if (!hit) return { route: 'pattern-not-found', local: 'pattern-not-found', page: 'pattern-not-found', extra: 'pattern-not-found', html, files, boot, i18n, segment };
   const st = statusOfText(hit.text, 'ui');
   st.html = html;
   st.files = files;
   st.boot = boot;
   st.i18n = i18n;
+  st.segment = segment;
   return st;
 }
 
 function allPatched(st) {
   if (st.main !== undefined) return st.main === 'patched' && st.modules === 'removed' && st.unpacked === 'removed';
-  return st.route === 'patched' && st.local === 'patched' && st.page === 'patched' && st.extra === 'patched' && st.html === 'patched' && st.files === 'removed' && st.boot === 'patched' && st.i18n === 'patched';
+  return st.route === 'patched' && st.local === 'patched' && st.page === 'patched' && st.extra === 'patched' && st.html === 'patched' && st.files === 'removed' && st.boot === 'patched' && st.i18n === 'patched' && st.segment === 'patched';
 }
 
 function transformMain(text) {
@@ -883,10 +1070,12 @@ function transformMain(text) {
   const oldBlockAt = out.indexOf('\n;var __atlBlocked=');
   if (oldBlockAt >= 0) out = out.slice(0, oldBlockAt);
   out += '\n;var ' + MAIN_PLUGIN_MARK + '=' + JSON.stringify(MAIN_BLOCKED) + ';for(var __atlBi=0;__atlBi<__atlBlocked.length;__atlBi++){try{I.ipcMain.removeHandler(__atlBlocked[__atlBi])}catch(e){}try{I.ipcMain.handle(__atlBlocked[__atlBi],function(){return null})}catch(e){}}\n';
+  if (!out.includes(MAIN_WIN_MARK)) out += MAIN_WIN_HELPER;
   if (!out.includes(MAIN_WALLPAPER_MARK)) throw new Error('wallpaper engine stub missing');
   if (!out.includes(JSON.stringify(MAIN_BLOCKED))) throw new Error('main blocked list missing');
   if (!out.includes(MAIN_MARK)) throw new Error('main patch marker missing');
   if (!out.includes(MAIN_PLUGIN_MARK)) throw new Error('main plugin block missing');
+  if (!out.includes(MAIN_WIN_MARK)) throw new Error('main window helper missing');
   for (const [a, b, m] of MAIN_EXTRA) if (!out.includes(m)) throw new Error('main extra marker missing: ' + m.slice(0, 48));
   return out;
 }
@@ -916,8 +1105,9 @@ function transformUi(text) {
   if (!out.includes(TASKS_REPLACED)) throw new Error('tasks patch missing');
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
-  if (out.includes('Ke=we(()=>"ATK-LITE")')) out = out.split('Ke=we(()=>"ATK-LITE")').join('Ke=we(()=>"ATK-LITE V1.5.0")');
-  if (out.includes('Ke=we(()=>"ATK-LITE V1.0.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.0.0")').join('Ke=we(()=>"ATK-LITE V1.5.0")');
+  if (out.includes('Ke=we(()=>"ATK-LITE")')) out = out.split('Ke=we(()=>"ATK-LITE")').join('Ke=we(()=>"ATK-LITE V1.5.5")');
+  if (out.includes('Ke=we(()=>"ATK-LITE V1.0.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.0.0")').join('Ke=we(()=>"ATK-LITE V1.5.5")');
+  if (out.includes('Ke=we(()=>"ATK-LITE V1.5.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.5.0")').join('Ke=we(()=>"ATK-LITE V1.5.5")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');
@@ -1096,6 +1286,11 @@ function patchOne(c) {
     }
     if (cur !== orig) changes.set(p, Buffer.from(cur, 'utf8'));
   }
+  const segLeaf = getLeaf(header, UI_SEGMENT_FILE);
+  if (!segLeaf) throw new Error('ui segment chunk missing: ' + UI_SEGMENT_FILE);
+  const segCur = changes.has(UI_SEGMENT_FILE) ? changes.get(UI_SEGMENT_FILE).toString('utf8') : readLeaf(buf, base, { p: UI_SEGMENT_FILE, node: segLeaf }).toString('utf8');
+  const segNext = applySegmentPatch(segCur);
+  if (segNext !== segCur) changes.set(UI_SEGMENT_FILE, Buffer.from(segNext, 'utf8'));
   for (const [code, cfg] of Object.entries(ATK_LITE_I18N)) {
     const lf = getLeaf(header, cfg.file);
     if (!lf) {
