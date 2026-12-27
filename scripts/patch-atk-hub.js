@@ -38,8 +38,13 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
-const ATK_LITE_VERSION = '1.5.5';
+const ATK_LITE_VERSION = '1.5.6';
 const ATK_LITE_UPD_CHANGELOG = {
+  '1.5.6': {
+    'zh-CN': '1. 修复 UI 缩放 55%, 65%, 75%, 85%, 95%, 100% 下, 在简体中文, 繁體中文和 English 之间切换后分段控件图标与选中指示条错位的问题\n2. 修复任务栏右键菜单与任务管理器仍显示 ATK-LITE V1.0.0 的问题, 版本号统一为 ATK-LITE V1.5.6',
+    'zh-TW': '1. 修復 UI 縮放 55%, 65%, 75%, 85%, 95%, 100% 下, 在簡體中文, 繁體中文和 English 之間切換後分段控件圖示與選中指示條錯位的問題\n2. 修復工作列右鍵選單與工作管理員仍顯示 ATK-LITE V1.0.0 的問題, 版本號統一為 ATK-LITE V1.5.6',
+    'en-us': '1. Fixed segmented control icon and selected indicator misalignment after switching among Simplified Chinese, Traditional Chinese, and English at UI scales 55%, 65%, 75%, 85%, 95%, and 100%\n2. Fixed the taskbar context menu and Task Manager still showing ATK-LITE V1.0.0; version metadata is now unified as ATK-LITE V1.5.6'
+  },
   '1.5.5': {
     'zh-CN': '1、安装向导支持简体中文、繁體中文和 English 显示语言切换与语言包提醒\n2、新增任务栏电量显示时隐藏托盘 ATK-LITE 图标，默认开启\n3、发现新版本改为检测 ATK-LITE 项目 GitHub Release 并展示更新日志\n4、新增 UI 缩放与窗口尺寸位置保存，支持手动拖拽缩小窗口\n5、精简软件本体并移除广告、埋点与 ATK HUB 自带更新检测',
     'zh-TW': '1、安裝精靈支援簡體中文、繁體中文和 English 顯示語言切換與語言包提醒\n2、新增工作列電量顯示時隱藏托盤 ATK-LITE 圖示，預設開啟\n3、發現新版本改為檢測 ATK-LITE 專案 GitHub Release 並顯示更新日誌\n4、新增 UI 縮放與視窗尺寸位置儲存，支援手動拖曳縮小視窗\n5、精簡軟體本體並移除廣告、埋點與 ATK HUB 自帶更新檢測',
@@ -143,7 +148,7 @@ const UI_EXTRA = [
   ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.5.5");', 'Ke=we(()=>"ATK-LITE V1.5.5")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.5.6");', 'Ke=we(()=>"ATK-LITE V1.5.6")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
   ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
   ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
@@ -1105,9 +1110,10 @@ function transformUi(text) {
   if (!out.includes(TASKS_REPLACED)) throw new Error('tasks patch missing');
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
-  if (out.includes('Ke=we(()=>"ATK-LITE")')) out = out.split('Ke=we(()=>"ATK-LITE")').join('Ke=we(()=>"ATK-LITE V1.5.5")');
-  if (out.includes('Ke=we(()=>"ATK-LITE V1.0.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.0.0")').join('Ke=we(()=>"ATK-LITE V1.5.5")');
-  if (out.includes('Ke=we(()=>"ATK-LITE V1.5.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.5.0")').join('Ke=we(()=>"ATK-LITE V1.5.5")');
+  if (out.includes('Ke=we(()=>"ATK-LITE")')) out = out.split('Ke=we(()=>"ATK-LITE")').join('Ke=we(()=>"ATK-LITE V1.5.6")');
+  if (out.includes('Ke=we(()=>"ATK-LITE V1.0.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.0.0")').join('Ke=we(()=>"ATK-LITE V1.5.6")');
+  if (out.includes('Ke=we(()=>"ATK-LITE V1.5.0")')) out = out.split('Ke=we(()=>"ATK-LITE V1.5.0")').join('Ke=we(()=>"ATK-LITE V1.5.6")');
+  if (out.includes('Ke=we(()=>"ATK-LITE V1.5.5")')) out = out.split('Ke=we(()=>"ATK-LITE V1.5.5")').join('Ke=we(()=>"ATK-LITE V1.5.6")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');
@@ -1126,6 +1132,14 @@ function transformUi(text) {
     }
     if (cnt !== 1) throw new Error('ui extra anchor count mismatch: ' + cnt + ' ' + a.slice(0, 48));
     out = out.split(a).join(b);
+  }
+  const atlUpdStart = out.indexOf('async function iD(){try{');
+  if (atlUpdStart >= 0) {
+    const atlUpdTail = '}catch(__atlErr){return}}';
+    const atlUpdEnd = out.indexOf(atlUpdTail, atlUpdStart);
+    if (atlUpdEnd < 0) throw new Error('update fn end missing');
+    const atlUpdEndPos = atlUpdEnd + atlUpdTail.length;
+    if (out.slice(atlUpdStart, atlUpdEndPos) !== ATK_LITE_UPDATE_FN) out = out.slice(0, atlUpdStart) + ATK_LITE_UPDATE_FN + out.slice(atlUpdEndPos);
   }
   for (const op of UI_REMOVE_OPS) {
     if (out.includes(op.marker)) continue;

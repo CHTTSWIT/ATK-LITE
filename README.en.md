@@ -16,7 +16,7 @@
 
 ATK-LITE is a modified build based on ATK HUB 3.2.37. It provides automatic profile switching for games and applications, unlocks local profile linking for single-mode keyboards, trims unused modules and network features, and adds multilingual UI and interface customization.
 
-- Version: ATK-LITE V1.5.5
+- Version: ATK-LITE V1.5.6
 - Repository: https://github.com/CHTTSWIT/ATK-LITE
 - Base version: ATK HUB 3.2.37
 
@@ -50,7 +50,9 @@ Download the following files from GitHub Releases:
 - Changed the close-window behavior setting into a freely collapsible submenu.
 - Added custom UI scaling with six levels: 55, 65, 75, 85, 95, 100.
 - Adjusted the minimum window size limit to support manual drag-to-shrink resizing and persist the window size and position.
-- Unified the About page and settings About entry as ATK-LITE, updated the version to ATK-LITE V1.5.5, and made the repository link clickable.
+- Unified the About page and settings About entry as ATK-LITE, updated the version to ATK-LITE V1.5.6, and made the repository link clickable.
+- Fixed segmented control icon and selected indicator misalignment after switching among Simplified Chinese, Traditional Chinese, and English at UI scaling levels 55%, 65%, 75%, 85%, 95%, and 100%.
+- Synced the ATK-LITE.exe file version, taskbar context menu, and Task Manager version display to ATK-LITE V1.5.6.
 
 ### Languages
 
