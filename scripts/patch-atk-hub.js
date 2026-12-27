@@ -41,9 +41,9 @@ const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
 const ATK_LITE_VERSION = '1.5.6';
 const ATK_LITE_UPD_CHANGELOG = {
   '1.5.6': {
-    'zh-CN': '1. 修复 UI 缩放 55%, 65%, 75%, 85%, 95%, 100% 下, 在简体中文, 繁體中文和 English 之间切换后分段控件图标与选中指示条错位的问题\n2. 修复任务栏右键菜单与任务管理器仍显示 ATK-LITE V1.0.0 的问题, 版本号统一为 ATK-LITE V1.5.6',
-    'zh-TW': '1. 修復 UI 縮放 55%, 65%, 75%, 85%, 95%, 100% 下, 在簡體中文, 繁體中文和 English 之間切換後分段控件圖示與選中指示條錯位的問題\n2. 修復工作列右鍵選單與工作管理員仍顯示 ATK-LITE V1.0.0 的問題, 版本號統一為 ATK-LITE V1.5.6',
-    'en-us': '1. Fixed segmented control icon and selected indicator misalignment after switching among Simplified Chinese, Traditional Chinese, and English at UI scales 55%, 65%, 75%, 85%, 95%, and 100%\n2. Fixed the taskbar context menu and Task Manager still showing ATK-LITE V1.0.0; version metadata is now unified as ATK-LITE V1.5.6'
+    'zh-CN': '1. 修复 UI 缩放 55%, 65%, 75%, 85%, 95%, 100% 下, 在简体中文, 繁體中文和 English 之间切换后分段控件图标与选中指示条错位的问题\n2. 修复任务栏右键菜单与任务管理器仍显示 ATK-LITE V1.0.0 的问题, 版本号统一为 ATK-LITE V1.5.6\n3. 安装与更新时自动清理资源管理器 MuiCache 旧版应用名称缓存',
+    'zh-TW': '1. 修復 UI 縮放 55%, 65%, 75%, 85%, 95%, 100% 下, 在簡體中文, 繁體中文和 English 之間切換後分段控件圖示與選中指示條錯位的問題\n2. 修復工作列右鍵選單與工作管理員仍顯示 ATK-LITE V1.0.0 的問題, 版本號統一為 ATK-LITE V1.5.6\n3. 安裝與更新時自動清理資源管理器 MuiCache 舊版應用名稱快取',
+    'en-us': '1. Fixed segmented control icon and selected indicator misalignment after switching among Simplified Chinese, Traditional Chinese, and English at UI scales 55%, 65%, 75%, 85%, 95%, and 100%\n2. Fixed the taskbar context menu and Task Manager still showing ATK-LITE V1.0.0; version metadata is now unified as ATK-LITE V1.5.6\n3. Automatically clears legacy app name cache in Explorer MuiCache during installation and updates'
   },
   '1.5.5': {
     'zh-CN': '1、安装向导支持简体中文、繁體中文和 English 显示语言切换与语言包提醒\n2、新增任务栏电量显示时隐藏托盘 ATK-LITE 图标，默认开启\n3、发现新版本改为检测 ATK-LITE 项目 GitHub Release 并展示更新日志\n4、新增 UI 缩放与窗口尺寸位置保存，支持手动拖拽缩小窗口\n5、精简软件本体并移除广告、埋点与 ATK HUB 自带更新检测',

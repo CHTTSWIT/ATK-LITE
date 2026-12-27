@@ -53,6 +53,7 @@ Download the following files from GitHub Releases:
 - Unified the About page and settings About entry as ATK-LITE, updated the version to ATK-LITE V1.5.6, and made the repository link clickable.
 - Fixed segmented control icon and selected indicator misalignment after switching among Simplified Chinese, Traditional Chinese, and English at UI scaling levels 55%, 65%, 75%, 85%, 95%, and 100%.
 - Synced the ATK-LITE.exe file version, taskbar context menu, and Task Manager version display to ATK-LITE V1.5.6.
+- Automatically clears legacy app name cache in Explorer MuiCache during installation and updates so the taskbar context menu shows the current version.
 
 ### Languages
 
