@@ -16,7 +16,7 @@
 
 ATK-LITE is a modified build based on ATK HUB 3.2.37. It provides automatic profile switching for games and applications, unlocks local profile linking for single-mode keyboards, trims unused modules and network features, and adds multilingual UI and interface customization.
 
-- Version: ATK-LITE V1.5.6
+- Version: ATK-LITE V1.6.0
 - Repository: https://github.com/CHTTSWIT/ATK-LITE
 - Base version: ATK HUB 3.2.37
 
@@ -28,6 +28,15 @@ Download the following files from GitHub Releases:
 - `ATK-LITE-Scripts.zip`: One-click install and restore script package. Includes patch scripts, helper scripts, and original `app.asar` backups.
 
 ## Main Changes
+
+### V1.6.0
+
+- Added a taskbar battery icon right-click menu mapping. The feature is forced on with no toggle, opening the full tray icon context menu including Show Main Window, device list, and Exit.
+- Fixed keyboards failing to activate after boot, showing only the receiver without battery status and preventing auto profile switching.
+- Added keyboard recovery checks and event triggers to reconnect and refresh online status and battery information when devices are not ready.
+- Added keyboard retry support for auto switching and local profile mappings, with automatic re-application after device recovery or mouse activity.
+- Added automatic cleanup of browser cache and log cache during installation and updates.
+- Unified version display as ATK-LITE V1.6.0.
 
 ### Auto Switching and Game/App Linking
 
@@ -50,9 +59,9 @@ Download the following files from GitHub Releases:
 - Changed the close-window behavior setting into a freely collapsible submenu.
 - Added custom UI scaling with six levels: 55, 65, 75, 85, 95, 100.
 - Adjusted the minimum window size limit to support manual drag-to-shrink resizing and persist the window size and position.
-- Unified the About page and settings About entry as ATK-LITE, updated the version to ATK-LITE V1.5.6, and made the repository link clickable.
+- Unified the About page and settings About entry as ATK-LITE, updated the version to ATK-LITE V1.6.0, and made the repository link clickable.
 - Fixed segmented control icon and selected indicator misalignment after switching among Simplified Chinese, Traditional Chinese, and English at UI scaling levels 55%, 65%, 75%, 85%, 95%, and 100%.
-- Synced the ATK-LITE.exe file version, taskbar context menu, and Task Manager version display to ATK-LITE V1.5.6.
+- Synced the ATK-LITE.exe file version, taskbar context menu, and Task Manager version display to ATK-LITE V1.6.0.
 - Automatically clears legacy app name cache in Explorer MuiCache during installation and updates so the taskbar context menu shows the current version.
 
 ### Languages
