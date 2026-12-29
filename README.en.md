@@ -22,14 +22,13 @@ Auto Switching and Game/App Linking
 - Added local profile options to the profile dropdown on the linking page and write full profiles through `setCustomConfig`.
 - Adjusted main process executable matching to support wired and 2.4G endpoint matching.
 - Added custom remarks for linked apps and games. Switching notifications show the remark first.
-- Added device visibility management in settings. When enabled, devices are hidden on both the home page and the game/app linking page.
 
 Settings and Interface
 
 - Added custom UI scaling with six levels: 55, 65, 75, 85, 95, 100.
 - Adjusted the minimum window size limit to support manual drag-to-shrink resizing and persist the window size and position.
 
-Trimming and Optimization
+Fixes and Optimization
 
 - Removed the plugin marketplace, Lua scripts, personalization, and text translation entries, along with related internal plugins and resources.
 - Removed personalization components, including the theme store, wallpaper catalog, font library, icon library, and wallpaper engine.
@@ -37,13 +36,19 @@ Trimming and Optimization
 - Removed the keycap questionnaire, bug report, error logs, and demo mode.
 - Removed home page ads, ATK Lab, help cards, external links, Explore feed, music sync, telemetry, and ATK HUB built-in update checks.
 - Changed the minimum profile name length from 3 characters to 1 character.
+- Added device visibility management in settings. When enabled, devices are hidden on both the home page and the game/app linking page.
+- When taskbar device battery display is enabled and the tray icon is hidden, the taskbar battery icon supports opening the same native context menu as the tray icon via right-click.
+- Fixed an issue where keyboard devices could fail to activate after startup, causing receiver mode to show no battery level and preventing auto profile switching.
+- Added an automatic keyboard device recovery mechanism to reconnect and refresh online status and battery information when the device is not ready.
+- Added keyboard retry support for auto switching and local profile mappings, with automatic re-application after device recovery or mouse activity.
+- Added automatic cleanup of legacy app name cache and log cache during installation and updates.
 
-### Languages
+Languages
 
 - Built-in language packs: Simplified Chinese, Traditional Chinese, and English.
 - Optional installer language packs: 日本語, 한국어, Deutsch, Français, Português (Brasil), Русский, Türkçe. All are unchecked by default.
 
-### EXE Installer
+EXE Installer
 
 1. Run `ATK-LITE-Setup.exe`.
 2. Select the installer display language: `Simplified Chinese`, `Traditional Chinese`, or `English`.
@@ -56,7 +61,7 @@ Trimming and Optimization
    - `Create desktop shortcut`: selected by default
 5. Finish installation and launch ATK-LITE.
 
-### One-Click Scripts
+One-Click Scripts
 
 Extract `ATK-LITE-Scripts.zip` and run:
 
