@@ -26,6 +26,7 @@ function __atlApplyUiScale(v) {
   try {
     var e = window.require('electron');
     if (e && e.webFrame && e.webFrame.setZoomFactor) e.webFrame.setZoomFactor(n / 100);
+    if (e && e.ipcRenderer && e.ipcRenderer.send) e.ipcRenderer.send('atl:ui-scale', n);
   } catch (e) {}
   try { localStorage.setItem('__atlUiScale', String(n)); } catch (e) {}
   return n;

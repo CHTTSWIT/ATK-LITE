@@ -38,22 +38,27 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
-const ATK_LITE_VERSION = '1.6.0';
+const ATK_LITE_VERSION = '1.6.1';
 const ATK_LITE_UPD_CHANGELOG = {
+  '1.6.1': {
+    'zh-CN': '1. 任务栏电量图标右键唤出的托盘菜单同步 UI 缩放比例,修复菜单显示过大的问题.\n2. 修复托盘菜单仍显示打开ATK HUB的问题,统一改为项目名称 ATK-LITE.',
+    'zh-TW': '1. 工作列電量圖示右鍵喚出的托盤選單同步 UI 縮放比例,修復選單顯示過大的問題.\n2. 修復托盤選單仍顯示開啟ATK HUB的問題,統一改為專案名稱 ATK-LITE.',
+    'en-us': '1. Synced the tray menu opened by right-clicking the taskbar battery icon with the UI scale setting, fixing the oversized menu.\n2. Changed the tray menu label Open ATK HUB to the project name ATK-LITE.'
+  },
   '1.6.0': {
-    'zh-CN': '1. 新增任务栏电量图标右击菜单映射, 右击电量图标可使用显示主界面, 设备列表, 退出应用等驱动托盘图标完整菜单\n2. 修复开机后键盘设备概率无法自动激活的问题, 启动后自动重连并刷新键盘状态\n3. 修复自动切换配置与本地映射在键盘未就绪时失败的问题, 支持自动重试与恢复后补切\n4. 安装与更新时自动清理浏览器缓存与日志缓存\n5. 版本号统一为 ATK-LITE V1.6.0',
-    'zh-TW': '1. 新增工作列電量圖示右鍵選單映射, 右鍵電量圖示可使用顯示主介面, 裝置列表, 退出應用等驅動托盤圖示完整選單\n2. 修復開機後鍵盤裝置機率無法自動啟用的問題, 啟動後自動重連並刷新鍵盤狀態\n3. 修復自動切換設定與本地映射在鍵盤未就緒時失敗的問題, 支援自動重試與恢復後補切\n4. 安裝與更新時自動清理瀏覽器快取與日誌快取\n5. 版本號統一為 ATK-LITE V1.6.0',
-    'en-us': '1. Added taskbar battery icon right-click menu mapping; right-clicking the battery icon now opens the full tray menu including Show Main Window, device list, and Exit\n2. Fixed keyboards sometimes failing to activate automatically after startup; automatically reconnects and refreshes keyboard state after launch\n3. Fixed auto-switch profiles and local mappings failing when the keyboard is not ready; added retries and re-application after recovery\n4. Added automatic cleanup of browser cache and log cache during installation and updates\n5. Unified version display as ATK-LITE V1.6.0'
+    'zh-CN': '1. 启用任务栏设备电量显示并隐藏托盘图标后,支持通过右键任务栏电量图标唤起与托盘图标一致的原生右键菜单.\n2. 修复开机后键盘设备有概率无法自动激活,导致接收器模式无电量显示且配置自动切换不生效的问题.\n3. 新增键盘设备自动恢复机制,设备未就绪时自动重连并刷新在线状态与电量信息.\n4. 自动切换与本地映射配置支持键盘失败重试,设备恢复或鼠标活动后自动补切.\n5. 安装与更新时自动清理旧版应用名称缓存与日志缓存.\n6. 版本号统一为 ATK-LITE V1.6.0.',
+    'zh-TW': '1. 啟用工作列裝置電量顯示並隱藏托盤圖示後,支援透過右鍵工作列電量圖示喚起與托盤圖示一致的原生右鍵選單.\n2. 修復開機後鍵盤裝置有機率無法自動啟用,導致接收器模式無電量顯示且設定自動切換不生效的問題.\n3. 新增鍵盤裝置自動恢復機制,裝置未就緒時自動重連並刷新線上狀態與電量資訊.\n4. 自動切換與本地映射設定支援鍵盤失敗重試,裝置恢復或滑鼠活動後自動補切.\n5. 安裝與更新時自動清理舊版應用名稱快取與日誌快取.\n6. 版本號統一為 ATK-LITE V1.6.0.',
+    'en-us': '1. When taskbar device battery display is enabled and the tray icon is hidden, the taskbar battery icon supports opening the same native context menu as the tray icon via right-click.\n2. Fixed an issue where keyboard devices could fail to activate after startup, causing receiver mode to show no battery level and preventing auto profile switching.\n3. Added an automatic keyboard device recovery mechanism to reconnect and refresh online status and battery information when the device is not ready.\n4. Added keyboard retry support for auto switching and local profile mappings, with automatic re-application after device recovery or mouse activity.\n5. Added automatic cleanup of legacy app name cache and log cache during installation and updates.\n6. Unified version display as ATK-LITE V1.6.0.'
   },
   'Beta 1.0': {
-    'zh-CN': '1. 修复开机后键盘设备概率无法自动激活的问题, 启动后自动重连并刷新键盘状态\n2. 修复自动切换配置时键盘未就绪导致切换失败的问题, 键盘失败后自动重试并在恢复后补切\n3. 修复本地映射配置一次性下发失败后不重试的问题, 设备恢复与鼠标活动均可触发补切',
-    'zh-TW': '1. 修復開機後鍵盤裝置機率無法自動啟用的問題, 啟動後自動重連並刷新鍵盤狀態\n2. 修復自動切換設定時鍵盤未就緒導致切換失敗的問題, 鍵盤失敗後自動重試並在恢復後補切\n3. 修復本地映射設定一次性下發失敗後不重試的問題, 裝置恢復與滑鼠活動均可觸發補切',
-    'en-us': '1. Fixed keyboards sometimes failing to activate automatically after startup; automatically reconnects and refreshes keyboard state after launch\n2. Fixed auto-switch failures when the keyboard is not ready; retries keyboard failures and re-applies after recovery\n3. Fixed local mapping failures not being retried; device recovery and mouse activity now trigger re-application'
+    'zh-CN': '1. 修复开机后键盘设备有概率无法自动激活,导致接收器模式无电量显示且配置自动切换不生效的问题.\n2. 新增键盘设备自动恢复机制,设备未就绪时自动重连并刷新在线状态与电量信息.\n3. 自动切换与本地映射配置支持键盘失败重试,设备恢复或鼠标活动后自动补切.',
+    'zh-TW': '1. 修復開機後鍵盤裝置有機率無法自動啟用,導致接收器模式無電量顯示且設定自動切換不生效的問題.\n2. 新增鍵盤裝置自動恢復機制,裝置未就緒時自動重連並刷新線上狀態與電量資訊.\n3. 自動切換與本地映射設定支援鍵盤失敗重試,裝置恢復或滑鼠活動後自動補切.',
+    'en-us': '1. Fixed an issue where keyboard devices could fail to activate after startup, causing receiver mode to show no battery level and preventing auto profile switching.\n2. Added an automatic keyboard device recovery mechanism to reconnect and refresh online status and battery information when the device is not ready.\n3. Added keyboard retry support for auto switching and local profile mappings, with automatic re-application after device recovery or mouse activity.'
   },
   '1.5.6': {
-    'zh-CN': '1. 修复 UI 缩放 55%, 65%, 75%, 85%, 95%, 100% 下, 在简体中文, 繁體中文和 English 之间切换后分段控件图标与选中指示条错位的问题\n2. 修复任务栏右键菜单与任务管理器仍显示 ATK-LITE V1.0.0 的问题, 版本号统一为 ATK-LITE V1.5.6\n3. 安装与更新时自动清理资源管理器 MuiCache 旧版应用名称缓存',
-    'zh-TW': '1. 修復 UI 縮放 55%, 65%, 75%, 85%, 95%, 100% 下, 在簡體中文, 繁體中文和 English 之間切換後分段控件圖示與選中指示條錯位的問題\n2. 修復工作列右鍵選單與工作管理員仍顯示 ATK-LITE V1.0.0 的問題, 版本號統一為 ATK-LITE V1.5.6\n3. 安裝與更新時自動清理資源管理器 MuiCache 舊版應用名稱快取',
-    'en-us': '1. Fixed segmented control icon and selected indicator misalignment after switching among Simplified Chinese, Traditional Chinese, and English at UI scales 55%, 65%, 75%, 85%, 95%, and 100%\n2. Fixed the taskbar context menu and Task Manager still showing ATK-LITE V1.0.0; version metadata is now unified as ATK-LITE V1.5.6\n3. Automatically clears legacy app name cache in Explorer MuiCache during installation and updates'
+    'zh-CN': '1. 修复 UI 缩放 55%, 65%, 75%, 85%, 95%, 100% 下, 在简体中文, 繁體中文和 English 之间切换后分段控件图标与选中指示条错位的问题\n2. 修复任务栏右键菜单与任务管理器仍显示 ATK-LITE V1.0.0 的问题, 版本号统一为 ATK-LITE V1.5.6\n3. 安装与更新时自动清理旧版应用名称缓存与日志缓存.',
+    'zh-TW': '1. 修復 UI 縮放 55%, 65%, 75%, 85%, 95%, 100% 下, 在簡體中文, 繁體中文和 English 之間切換後分段控件圖示與選中指示條錯位的問題\n2. 修復工作列右鍵選單與工作管理員仍顯示 ATK-LITE V1.0.0 的問題, 版本號統一為 ATK-LITE V1.5.6\n3. 安裝與更新時自動清理舊版應用名稱快取與日誌快取.',
+    'en-us': '1. Fixed segmented control icon and selected indicator misalignment after switching among Simplified Chinese, Traditional Chinese, and English at UI scales 55%, 65%, 75%, 85%, 95%, and 100%\n2. Fixed the taskbar context menu and Task Manager still showing ATK-LITE V1.0.0; version metadata is now unified as ATK-LITE V1.5.6\n3. Added automatic cleanup of legacy app name cache and log cache during installation and updates.'
   },
   '1.5.5': {
     'zh-CN': '1、安装向导支持简体中文、繁體中文和 English 显示语言切换与语言包提醒\n2、新增任务栏电量显示时隐藏托盘 ATK-LITE 图标，默认开启\n3、发现新版本改为检测 ATK-LITE 项目 GitHub Release 并展示更新日志\n4、新增 UI 缩放与窗口尺寸位置保存，支持手动拖拽缩小窗口\n5、精简软件本体并移除广告、埋点与 ATK HUB 自带更新检测',
@@ -159,7 +164,7 @@ const UI_EXTRA = [
   ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.0");', 'Ke=we(()=>"ATK-LITE V1.6.0")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.1");', 'Ke=we(()=>"ATK-LITE V1.6.1")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
   ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
   ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
@@ -543,6 +548,13 @@ function localeDefaultAlias(text) {
   if (!m) throw new Error('locale default export missing');
   return m[1];
 }
+function applyTrayOpenHubFix(text) {
+  return text.replace(/(\{openHub:")([^"]*)(")/g, (m, a, v, b) => a + v.replace(/ATK\s*HUB/g, 'ATK-LITE') + b);
+}
+function hasLegacyTrayOpenHub(text) {
+  const m = text.match(/\{openHub:"([^"]*)"/);
+  return !!m && /ATK\s*HUB/.test(m[1]);
+}
 function uiLocalePayload(cfg, alias) {
   return 'var __atlLite=' + JSON.stringify(cfg.messages) + ';Object.assign(' + alias + ',{atkLite:__atlLite});\nexport{__atlLite as atkLite,';
 }
@@ -551,14 +563,17 @@ function applyLocaleLite(text, cfg) {
   const payload = uiLocalePayload(cfg, alias);
   const marker = 'var __atlLite=';
   const existing = text.lastIndexOf(marker);
+  let out;
   if (existing >= 0) {
     const ex = text.indexOf('export{__atlLite as atkLite,', existing);
     if (ex < 0) throw new Error('locale lite export missing: ' + cfg.file);
-    return text.slice(0, existing) + payload + text.slice(ex + 'export{__atlLite as atkLite,'.length);
+    out = text.slice(0, existing) + payload + text.slice(ex + 'export{__atlLite as atkLite,'.length);
+  } else {
+    const exp = text.lastIndexOf('export{');
+    if (exp < 0) throw new Error('locale export missing: ' + cfg.file);
+    out = text.slice(0, exp) + payload + text.slice(exp + 'export{'.length);
   }
-  const exp = text.lastIndexOf('export{');
-  if (exp < 0) throw new Error('locale export missing: ' + cfg.file);
-  return text.slice(0, exp) + payload + text.slice(exp + 'export{'.length);
+  return applyTrayOpenHubFix(out);
 }
 function uiI18nStatusOf(buf, header, base) {
   const il = getLeaf(header, I18N_CHUNK_FILE);
@@ -575,6 +590,7 @@ function uiI18nStatusOf(buf, header, base) {
     present++;
     const cur = readLeaf(buf, base, { p: cfg.file, node: lf }).toString('utf8');
     if (!cur.includes(uiLocalePayload(cfg, localeDefaultAlias(cur)))) return 'partial';
+    if (hasLegacyTrayOpenHub(cur)) return 'partial';
     const pairs = UI_LEAF_TEXT_PATCHES[cfg.file] || [];
     for (const [a, b] of pairs) if (cur.includes(a) || !cur.includes(b)) return 'partial';
   }
@@ -703,7 +719,11 @@ const MAIN_EXTRA = [
   ['this.tray.on("click",e),this.tray.on("double-click",e)}', 'this.tray.on("click",e),this.tray.on("double-click",e),globalThis.__atlTrayOwner=this,__atlApplyTrayVisibility()}', 'globalThis.__atlTrayOwner=this,__atlApplyTrayVisibility()}'],
   ["let diagnosticSignature='',diagnosticAt=0,diagnosticTimer;", "let diagnosticSignature='',diagnosticAt=0,diagnosticTimer,__atlTrayMenuAt=0;\nfunction __atlTaskbarTrayMenu(event){if(event&&event.type==='mouseup'&&event.button!==2)return;event&&event.preventDefault&&event.preventDefault();const now=Date.now();if(now-__atlTrayMenuAt<350)return;__atlTrayMenuAt=now;try{ipcRenderer.send('taskbar-battery:context-menu');}catch(e){}}", 'function __atlTaskbarTrayMenu(event)'],
   ["ipcRenderer.send('taskbar-battery:ready');", "window.addEventListener('mouseup',function(event){if(event.button===2)__atlTaskbarTrayMenu(event);},true);\nwindow.addEventListener('contextmenu',function(event){event.preventDefault();__atlTaskbarTrayMenu(event);},true);\nipcRenderer.send(\"taskbar-battery:ready\");", "window.addEventListener('mouseup',function(event){if(event.button===2)__atlTaskbarTrayMenu(event);},true);"],
-  ['I.ipcMain.on("taskbar-battery:ready",n=>{const r=[...this.surfaces.values()].find(i=>i.win.webContents===n.sender);r&&(r.ready=!0,this.render(r))}),', 'I.ipcMain.on("taskbar-battery:ready",q=>{const w=[...this.surfaces.values()].find(i=>i.win.webContents===q.sender);w&&(w.ready=!0,this.render(w))}),I.ipcMain.on("taskbar-battery:context-menu",q=>{const w=[...this.surfaces.values()].find(i=>i.win.webContents===q.sender);if(!w||!this.enabled||this.closing||w.win.isDestroyed()||!w.win.isVisible())return;try{const p=I.screen.getCursorScreenPoint();_N.showAt({x:p.x-16,y:p.y-16,width:32,height:32})}catch(e){}}),', 'I.ipcMain.on("taskbar-battery:context-menu"']
+  ['I.ipcMain.on("taskbar-battery:ready",n=>{const r=[...this.surfaces.values()].find(i=>i.win.webContents===n.sender);r&&(r.ready=!0,this.render(r))}),', 'I.ipcMain.on("taskbar-battery:ready",q=>{const w=[...this.surfaces.values()].find(i=>i.win.webContents===q.sender);w&&(w.ready=!0,this.render(w))}),I.ipcMain.on("taskbar-battery:context-menu",q=>{const w=[...this.surfaces.values()].find(i=>i.win.webContents===q.sender);if(!w||!this.enabled||this.closing||w.win.isDestroyed()||!w.win.isVisible())return;try{const p=I.screen.getCursorScreenPoint();_N.showAt({x:p.x-16,y:p.y-16,width:32,height:32})}catch(e){}}),', 'I.ipcMain.on("taskbar-battery:context-menu"'],
+  ['N(this,"bound",{x:0,y:0,width:0,height:0})}showAt(e){', 'N(this,"bound",{x:0,y:0,width:0,height:0});N(this,"uiScale",1)}showAt(e){', 'N(this,"uiScale",1)}showAt(e){'],
+  ['this.win.webContents.on("did-finish-load",()=>{this.isReady=!0,e()})', 'this.win.webContents.on("did-finish-load",()=>{this.isReady=!0;try{this.win.webContents.setZoomFactor(this.uiScale||1)}catch(r){}e()})', 'this.win.webContents.setZoomFactor(this.uiScale||1)'],
+  ['mathHeight(e=!1){let s=0,o=40;if(this.menuList.forEach(p=>{var v;switch(p.type){case"button":o+=32,s++;break;case"deviceList":const h=Math.min(3,((v=p==null?void 0:p.deviceList)==null?void 0:v.length)||0);o+=h*56+4*(h-1)+20;break}}),o+=Math.max(0,s-1)*4,!this.win)return;const[a,c]=this.win.getSize();if(this.win.setMinimumSize(280,o),this.win.setSize(280,o,!1),e){const p=o-c;this.win.setPosition(this.win.getPosition()[0],this.win.getPosition()[1]-p,!0);return}const l=I.screen.getCursorScreenPoint(),u=I.screen.getDisplayNearestPoint(l),{x:d,y:f}=u.workArea,A=this.win.getBounds();let m=Math.max(d,l.x+this.bound.width-20);const g=Math.max(f,l.y-A.height-10);m+A.width>d+u.workArea.width&&(m=l.x+this.bound.width-A.width-35),this.win.setPosition(m,g,!1)}', 'setUiScale(e){const n=Number(e),k=Number.isFinite(n)&&n>=55&&n<=100?n/100:1;this.uiScale=k;if(this.win&&!this.win.isDestroyed()){try{this.win.webContents.setZoomFactor(k)}catch(r){}if(this.win.isVisible())this.mathHeight()}}mathHeight(e=!1){let s=0,o=40;if(this.menuList.forEach(p=>{var v;switch(p.type){case"button":o+=32,s++;break;case"deviceList":const h=Math.min(3,((v=p==null?void 0:p.deviceList)==null?void 0:v.length)||0);o+=h*56+4*(h-1)+20;break}}),o+=Math.max(0,s-1)*4,!this.win)return;const k=this.uiScale||1,W=Math.max(1,Math.round(280*k)),H=Math.max(1,Math.round(o*k));try{this.win.webContents.setZoomFactor(k)}catch(r){}const[a,c]=this.win.getSize();if(this.win.setMinimumSize(W,H),this.win.setSize(W,H,!1),e){const p=H-c;this.win.setPosition(this.win.getPosition()[0],this.win.getPosition()[1]-p,!0);return}const l=I.screen.getCursorScreenPoint(),u=I.screen.getDisplayNearestPoint(l),{x:d,y:f}=u.workArea,A=this.win.getBounds();let m=Math.max(d,l.x+this.bound.width-Math.round(20*k));const g=Math.max(f,l.y-A.height-Math.round(10*k));m+A.width>d+u.workArea.width&&(m=l.x+this.bound.width-A.width-Math.round(35*k)),this.win.setPosition(m,g,!1)}', 'setUiScale(e){const n=Number(e)'],
+  ['class lL{constructor(){N(this,"appLoaded",!1);', 'class lL{constructor(){globalThis.__atlScaleIpc||(globalThis.__atlScaleIpc=1,I.ipcMain.on("atl:ui-scale",(e,n)=>{_N.setUiScale(n)}));N(this,"appLoaded",!1);', 'globalThis.__atlScaleIpc']
 ];
 const MAIN_DROP_MODULES = ['@leafer-editor', '@leafer-in', '@leafer-ui', '@leafer', '@napi-rs', 'atk-game-helper', 'leafer-ui', 'music-rhythm-node', 'electron-as-wallpaper-atk'];
 const MAIN_DROP_UNPACKED = ['@napi-rs', 'atk-game-helper', 'music-rhythm-node', 'electron-as-wallpaper-atk'];
@@ -1124,7 +1144,7 @@ function transformUi(text) {
   if (!out.includes(TASKS_REPLACED)) throw new Error('tasks patch missing');
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
-  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.0")');
+  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.1")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');
