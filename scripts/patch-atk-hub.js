@@ -38,8 +38,13 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
-const ATK_LITE_VERSION = '1.6.3';
+const ATK_LITE_VERSION = '1.6.4';
 const ATK_LITE_UPD_CHANGELOG = {
+  '1.6.4': {
+    'zh-CN': '1. 修复启动时更新检查残留导致的 app.log 报错.\n2. 优化登录计划任务设置, 支持在电池供电时启动.\n3. 优化 service.log 日志维护, 安装与更新时清理旧日志并自动清理重复报错.',
+    'zh-TW': '1. 修復啟動時更新檢查殘留導致的 app.log 報錯.\n2. 優化登入工作排程設定, 支援在電池供電時啟動.\n3. 優化 service.log 日誌維護, 安裝與更新時清理舊日誌並自動清理重複報錯.',
+    'en-us': '1. Fixed an app.log error caused by a leftover update check at startup.\n2. Improved the logon scheduled task settings to allow startup on battery power.\n3. Improved service.log maintenance by cleaning old logs during installation and updates and automatically removing repeated errors.'
+  },
   '1.6.3': {
     'zh-CN': '1. 修复自启动服务未启动或未拉起程序时,开机自启动失效的问题.\n2. 安装与更新时更可靠地停止并重建自启动服务.',
     'zh-TW': '1. 修復自啟動服務未啟動或未拉起程式時,開機自啟動失效的問題.\n2. 安裝與更新時更可靠地停止並重建自啟動服務.',
@@ -174,7 +179,7 @@ const UI_EXTRA = [
   ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.3");', 'Ke=we(()=>"ATK-LITE V1.6.3")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.4");', 'Ke=we(()=>"ATK-LITE V1.6.4")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
   ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
   ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
@@ -713,6 +718,7 @@ const MAIN_EXTRA = [
   ['async installUpdate(){return this.performExit("update")}', 'async installUpdate(){}', 'async installUpdate(){}'],
   ['async updateAsar(e){if(!e||Jg!=parseInt(e.appVersion)||Kg>=e.asarVersion)return;', 'async updateAsar(e){return;if(!e||Jg!=parseInt(e.appVersion)||Kg>=e.asarVersion)return;', 'async updateAsar(e){return;'],
   ['async getVersion(){return Ke.get(', 'async getVersion(){return void 0;Ke.get(', 'async getVersion(){return void 0;'],
+  ['try{const A=await this.getVersion();this.asarUpdateDesc=A.description,await this.updateAsar(A),await uL()}catch(A){await bs(A),console.error("================:",A)}', '{/*__atlUpdateSkipped*/}', '__atlUpdateSkipped'],
   ['function YT(){if(process.platform!=="win32")return null;try{', 'function YT(){return null;if(process.platform!=="win32")return null;try{', 'function YT(){return null;'],
   ['handleKillEffectState(e){return this.autoEnabled=e,', 'handleKillEffectState(e){return this.autoEnabled=!1,', 'handleKillEffectState(e){return this.autoEnabled=!1,'],
   ['I.ipcMain.handle("device-taskbar-image:get",(t,e)=>zM(e))', 'I.ipcMain.handle("device-taskbar-image:get",()=>null)', 'I.ipcMain.handle("device-taskbar-image:get",()=>null)'],
@@ -723,8 +729,10 @@ const MAIN_EXTRA = [
   ['this.tray.setToolTip(["ATK HUB",...s]', 'this.tray.setToolTip(["ATK-LITE",...s]', 'this.tray.setToolTip(["ATK-LITE",...s]'],
   ['async enable(){this.service(["auto-launch","enable"]),this.deleteLegacyTask(),Me.info(Du,"Enabled via Windows service")}', 'async enable(){let s="";try{s=this.service(["status"],!0)}catch{}s==="installed"||this.service(["install","--app",I.app.getPath("exe"),"--start"]);this.service(["auto-launch","enable"]);this.service(["start"]);this.ensureLogonTask();Me.info(Du,"Enabled via Windows service")}', 'this.service(["start"]);this.ensureLogonTask();Me.info(Du,"Enabled via Windows service")'],
   ['async disable(){this.service(["auto-launch","disable"]),this.deleteLegacyTask(),Me.info(Du,"Disabled Windows service auto-launch")}', 'async disable(){this.service(["auto-launch","disable"]),this.deleteLogonTask(),Me.info(Du,"Disabled Windows service auto-launch")}', 'this.deleteLogonTask(),Me.info(Du,"Disabled Windows service auto-launch")'],
-  ['async repairIfNeeded(){this.deleteLegacyTask()}', 'async repairIfNeeded(){try{const q=vt.get("setting",{})||{};if(q.openAtLogin!==false){let s="";try{s=this.service(["status"],!0)}catch{}if(s==="installed"){if(this.service(["auto-launch","status"],!0)!=="enabled"){this.service(["auto-launch","enable"]);this.service(["start"]);Me.info(Du,"Repaired Windows service auto-launch")}this.hasLogonTask()||this.ensureLogonTask()}}}catch{}}', 'this.hasLogonTask()||this.ensureLogonTask()}'],
+  ['async repairIfNeeded(){this.deleteLegacyTask()}', 'async repairIfNeeded(){try{const q=vt.get("setting",{})||{};if(q.openAtLogin!==false){let s="";try{s=this.service(["status"],!0)}catch{}if(s==="installed"){if(this.service(["auto-launch","status"],!0)!=="enabled"){this.service(["auto-launch","enable"]);this.service(["start"]);Me.info(Du,"Repaired Windows service auto-launch")}this.hasLogonTask()||this.ensureLogonTask()}}}catch{}}', 'this.hasLogonTask()||this.ensureLogonTask()'],
   ['async cleanupLegacy(e){this.deleteLegacyTask();for(const n of e)for(const r of["HKCU","HKLM"])try{this.run("reg.exe",["delete",`${r}\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run`,"/v",n,"/f"],!0)}catch{}}deleteLegacyTask(){try{this.run("schtasks.exe",["/Delete","/TN",this.taskName,"/F"],!0)}catch{}}', 'async cleanupLegacy(e){for(const n of e)for(const r of ["HKCU","HKLM"])try{const p=`${r}\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Run`,x=this.run("reg.exe",["query",p,"/v",n],!0);if(x.toLowerCase().includes("atk-lite.exe"))continue;this.run("reg.exe",["delete",p,"/v",n,"/f"],!0)}catch{}}deleteLegacyTask(){try{this.run("schtasks.exe",["/Delete","/TN",this.taskName,"/F"],!0)}catch{}}ensureLogonTask(){try{const e=I.app.getPath("exe");this.run("schtasks.exe",["/Create","/F","/SC","ONLOGON","/RL","HIGHEST","/TN","ATK-LITE-AutoStart","/TR",`"${e}" --hidden`],!0);Me.info(Du,"Created logon task")}catch(e){Me.warn(Du,"Create logon task failed",e&&e.message?e.message:String(e))}}hasLogonTask(){try{return this.run("schtasks.exe",["/Query","/TN","ATK-LITE-AutoStart"],!0),!0}catch{return!1}}deleteLogonTask(){try{this.run("schtasks.exe",["/Delete","/TN","ATK-LITE-AutoStart","/F"],!0)}catch{}}', 'ensureLogonTask(){try{const e=I.app.getPath("exe")'],
+  ['}this.hasLogonTask()||this.ensureLogonTask()}}}catch{}}', '}this.hasLogonTask()||this.ensureLogonTask();this.fixLogonTask()}}}catch{}}', ';this.fixLogonTask()}}}'],
+  ['ensureLogonTask(){try{const e=I.app.getPath("exe");this.run("schtasks.exe",["/Create","/F","/SC","ONLOGON","/RL","HIGHEST","/TN","ATK-LITE-AutoStart","/TR",`"${e}" --hidden`],!0);Me.info(Du,"Created logon task")}catch(e){Me.warn(Du,"Create logon task failed",e&&e.message?e.message:String(e))}}', 'ensureLogonTask(){try{const e=I.app.getPath("exe");this.run("schtasks.exe",["/Create","/F","/SC","ONLOGON","/RL","HIGHEST","/TN","ATK-LITE-AutoStart","/TR",`"${e}" --hidden`],!0);this.fixLogonTask();Me.info(Du,"Created logon task")}catch(e){Me.warn(Du,"Create logon task failed",e&&e.message?e.message:String(e))}}fixLogonTask(){try{this.run("powershell.exe",["-NoProfile","-ExecutionPolicy","Bypass","-Command","$s=(Get-ScheduledTask -TaskName ATK-LITE-AutoStart).Settings;$s.DisallowStartIfOnBatteries=$false;$s.StopIfGoingOnBatteries=$false;Set-ScheduledTask -TaskName ATK-LITE-AutoStart -Settings $s | Out-Null"],!0)}catch(e){Me.warn(Du,"Update logon task settings failed",e&&e.message?e.message:String(e))}}', 'fixLogonTask(){try{this.run("powershell.exe"'],
   ['async isEnabled(){try{return this.service(["auto-launch","status"],!0)==="enabled"}catch{return!1}}', 'async isEnabled(){try{return(this.service(["auto-launch","status"],!0)==="enabled"&&this.service(["status"],!0)==="installed")||this.hasLogonTask()}catch{return this.hasLogonTask()}}', '||this.hasLogonTask()}catch{return this.hasLogonTask()}'],
   ['I.app.on("second-instance",(e,n)=>{if(exports.browserWindow&&!exports.browserWindow.isDestroyed()){', 'I.app.on("second-instance",(e,n)=>{if(n.includes("--hidden"))return;if(exports.browserWindow&&!exports.browserWindow.isDestroyed()){', 'second-instance",(e,n)=>{if(n.includes("--hidden"))return;'],
   ['e.taskbarBatteryEnabled=wt.platform()==="win32"&&e.taskbarBatteryEnabled===!0,e.taskbarBatteryPosition=Wg(e.taskbarBatteryPosition),e.performanceMode=e.performanceMode===!0', 'e.taskbarBatteryEnabled=wt.platform()==="win32"&&e.taskbarBatteryEnabled===!0,e.taskbarBatteryPosition=Wg(e.taskbarBatteryPosition),e.taskbarBatteryHideTrayIcon=e.taskbarBatteryHideTrayIcon!==!1,e.performanceMode=e.performanceMode===!0', 'e.taskbarBatteryHideTrayIcon=e.taskbarBatteryHideTrayIcon!==!1'],
@@ -823,6 +831,25 @@ function __atlBindWin(win){
   win.on("unmaximize",schedule);
   win.on("close",function(){clearTimeout(timer);save()})
 }
+function __atlMaintainServiceLog(){
+  try{
+    var p="C:/ProgramData/ATK HUB/service.log";
+    if(!le.existsSync(p))return;
+    var st=le.statSync(p);
+    if(st.size<=1048576)return;
+    var lines=le.readFileSync(p,"utf8").split(/\\r?\\n/);
+    var kept=[];
+    for(var i=0;i<lines.length;i++){
+      var line=lines[i];
+      if(!line)continue;
+      if(line.indexOf("AssignProcessToJobObject failed")>=0)continue;
+      kept.push(line)
+    }
+    if(kept.length>1200)kept=kept.slice(-1200);
+    le.writeFileSync(p,kept.join("\\n")+"\\n","utf8")
+  }catch(e){}
+}
+try{__atlMaintainServiceLog()}catch(e){}
 `;
 const BLOCK = 4194304;
 
@@ -1157,7 +1184,7 @@ function transformUi(text) {
   if (!out.includes(TASKS_REPLACED)) throw new Error('tasks patch missing');
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
-  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.3")');
+  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.4")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');
