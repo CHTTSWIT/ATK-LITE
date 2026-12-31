@@ -19,10 +19,22 @@ const CONFIG_PATH = path.join(USERDATA_DIR, 'config.json');
 const MAP_PATH = path.join(USERDATA_DIR, 'game-macro-map.json');
 const SERVICE_EXE = path.join(INSTALL_DIR, 'resources', 'service', 'atk-hub-service.exe');
 const SERVICE_BACKUP = path.join(BACKUP_DIR, 'atk-hub-service.exe.orig');
+const SERVICE_SHA_ORIGINAL = '31FF199D191EC3ABB27A3DBAF3FE51C2AB87A02793D7D71E3D103E11417DEB74';
+const SERVICE_SHA_V165 = '90F965B22CEA8F067BED6E0421DA9ACE78C16E1EFF0F40B6EF41DAFE28B42009';
+const SERVICE_SHA_ROOTFIX = '098B661C6A0CE50A32F9C810C0DC4ACED49BCEE95AC580105D029AC376B9B458';
 const SERVICE_ORIGINAL_PATTERN = Buffer.from('85c00f84930000004c89e9ff15', 'hex');
 const SERVICE_PATCHED_PATTERN = Buffer.from('85c09090909090904c89e9ff15', 'hex');
 const SERVICE_PATCH_OFFSET = 2;
 const SERVICE_PATCH_BYTES = Buffer.from('909090909090', 'hex');
+const SERVICE_JUMP_OFFSET = 0x411e;
+const SERVICE_JUMP_ANCHOR = Buffer.from('4c8b4500448b8d20010000', 'hex');
+const SERVICE_JUMP_BYTES = Buffer.from('e96dec0500909090909090', 'hex');
+const SERVICE_HELPER_OFFSET = 0x62d90;
+const SERVICE_HELPER_PADDING = 112;
+const SERVICE_HELPER_BYTES = Buffer.from('574881ec9800000031c04889e7b912000000f348abc744241000300000488b8d88000000ff15660b000031c931d2ff15640a0000488985880000004889c1ba090000004989e041b990000000ff153e0a00004881c4980000005f4c8b4500448b8d20010000e92f13faff', 'hex');
+const SERVICE_TEXT_VSIZE_OFFSET = 0x208;
+const SERVICE_TEXT_VSIZE_OLD = 0x62990;
+const SERVICE_TEXT_VSIZE_NEW = 0x62a00;
 const LOCAL_HELPER_FILE = path.join(ROOT, 'atk-hub-local-config.js');
 
 const OLD_ANCHOR = 'var e;return!(null===(e=cRa.currentRoute.value)||void 0===e||null===(e=e.fullPath)||void 0===e?void 0:e.includes("/device/"))}';
@@ -43,8 +55,13 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
-const ATK_LITE_VERSION = '1.6.5';
+const ATK_LITE_VERSION = '1.6.6';
 const ATK_LITE_UPD_CHANGELOG = {
+  '1.6.6': {
+    'zh-CN': '1. 修复后台服务跨用户会话复用旧 Job 对象, 导致 AssignProcessToJobObject failed (Win32 error 5) 且桌面代理无法启动的问题.\n2. 在启动桌面代理前自动重建 Job 对象, 从根源避免跨用户会话绑定失败.',
+    'zh-TW': '1. 修復背景服務跨使用者工作階段重複使用舊 Job 物件, 導致 AssignProcessToJobObject failed (Win32 error 5) 且桌面代理程式無法啟動的問題.\n2. 在啟動桌面代理程式前自動重建 Job 物件, 從根源避免跨使用者工作階段繫結失敗.',
+    'en-us': '1. Fixed the background service reusing an old Job object across user sessions, which caused repeated AssignProcessToJobObject failed (Win32 error 5) errors and prevented the desktop agent from starting.\n2. Rebuilds the Job object before launching the desktop agent to prevent cross-session binding failures at the root.'
+  },
   '1.6.5': {
     'zh-CN': '1. 修复后台服务在绑定桌面代理进程失败时反复报 AssignProcessToJobObject failed (Win32 error 5) 并导致桌面代理无法启动的问题.\n2. 优化后台服务启动流程,绑定失败时继续启动桌面代理,不再终止进程或循环重试.',
     'zh-TW': '1. 修復背景服務在綁定桌面代理程序失敗時反覆報 AssignProcessToJobObject failed (Win32 error 5) 並導致桌面代理無法啟動的問題.\n2. 最佳化背景服務啟動流程,綁定失敗時繼續啟動桌面代理,不再終止程序或循環重試.',
@@ -189,7 +206,7 @@ const UI_EXTRA = [
   ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.5");', 'Ke=we(()=>"ATK-LITE V1.6.5")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.6");', 'Ke=we(()=>"ATK-LITE V1.6.6")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
   ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
   ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
@@ -1194,7 +1211,7 @@ function transformUi(text) {
   if (!out.includes(TASKS_REPLACED)) throw new Error('tasks patch missing');
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
-  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.5")');
+  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.6")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');
@@ -1285,10 +1302,9 @@ function findPattern(buf, pat) {
 function serviceStatus() {
   if (!fs.existsSync(SERVICE_EXE)) return 'missing';
   const buf = fs.readFileSync(SERVICE_EXE);
-  const orig = findPattern(buf, SERVICE_ORIGINAL_PATTERN).length;
-  const patched = findPattern(buf, SERVICE_PATCHED_PATTERN).length;
-  if (patched === 1 && orig === 0) return 'patched';
-  if (orig === 1 && patched === 0) return 'original';
+  const h = crypto.createHash('sha256').update(buf).digest('hex').toUpperCase();
+  if (h === SERVICE_SHA_ROOTFIX) return 'patched';
+  if (h === SERVICE_SHA_ORIGINAL || h === SERVICE_SHA_V165) return 'original';
   return 'pattern-not-found';
 }
 
@@ -1329,18 +1345,49 @@ function patchService() {
   console.log('[service] status -> ' + st);
   if (st === 'missing' || st === 'patched') return true;
   if (st !== 'original') { console.log('[service] pattern not found'); return false; }
+  const buf = fs.readFileSync(SERVICE_EXE);
+  const hash = crypto.createHash('sha256').update(buf).digest('hex').toUpperCase();
+  const out = Buffer.from(buf);
+  if (hash === SERVICE_SHA_ORIGINAL) {
+    const hits = findPattern(out, SERVICE_ORIGINAL_PATTERN);
+    if (hits.length !== 1) { console.log('[service] anchor count mismatch: ' + hits.length); return false; }
+    SERVICE_PATCH_BYTES.copy(out, hits[0] + SERVICE_PATCH_OFFSET);
+  } else if (hash === SERVICE_SHA_V165) {
+    if (findPattern(out, SERVICE_PATCHED_PATTERN).length !== 1) { console.log('[service] v1.6.5 patch pattern not found'); return false; }
+  } else {
+    console.log('[service] unsupported source hash: ' + hash);
+    return false;
+  }
+  if (!out.subarray(SERVICE_JUMP_OFFSET, SERVICE_JUMP_OFFSET + SERVICE_JUMP_ANCHOR.length).equals(SERVICE_JUMP_ANCHOR)) {
+    console.log('[service] jump anchor mismatch');
+    return false;
+  }
+  if (out.readUInt32LE(SERVICE_TEXT_VSIZE_OFFSET) !== SERVICE_TEXT_VSIZE_OLD) {
+    console.log('[service] text vsize mismatch');
+    return false;
+  }
+  const pad = out.subarray(SERVICE_HELPER_OFFSET, SERVICE_HELPER_OFFSET + SERVICE_HELPER_PADDING);
+  for (let i = 0; i < pad.length; i++) {
+    if (pad[i] !== 0) { console.log('[service] helper padding not empty'); return false; }
+  }
+  SERVICE_JUMP_BYTES.copy(out, SERVICE_JUMP_OFFSET);
+  SERVICE_HELPER_BYTES.copy(out, SERVICE_HELPER_OFFSET);
+  out.writeUInt32LE(SERVICE_TEXT_VSIZE_NEW, SERVICE_TEXT_VSIZE_OFFSET);
+  const outHash = crypto.createHash('sha256').update(out).digest('hex').toUpperCase();
+  if (outHash !== SERVICE_SHA_ROOTFIX) { console.log('[service] patched hash mismatch: ' + outHash); return false; }
   if (!fs.existsSync(SERVICE_BACKUP)) {
     fs.mkdirSync(path.dirname(SERVICE_BACKUP), { recursive: true });
-    fs.copyFileSync(SERVICE_EXE, SERVICE_BACKUP);
+    let backup = Buffer.from(buf);
+    if (hash === SERVICE_SHA_V165) {
+      const bh = findPattern(backup, SERVICE_PATCHED_PATTERN);
+      if (bh.length === 1) backup.fill(Buffer.from('0f8493000000', 'hex'), bh[0] + SERVICE_PATCH_OFFSET, bh[0] + SERVICE_PATCH_OFFSET + 6);
+    }
+    fs.writeFileSync(SERVICE_BACKUP, backup);
     console.log('[backup] ' + SERVICE_BACKUP);
   }
   const stopped = stopServiceForPatch();
-  const buf = fs.readFileSync(SERVICE_EXE);
-  const hits = findPattern(buf, SERVICE_ORIGINAL_PATTERN);
-  if (hits.length !== 1) { console.log('[service] anchor count mismatch: ' + hits.length); return false; }
-  SERVICE_PATCH_BYTES.copy(buf, hits[0] + SERVICE_PATCH_OFFSET);
   const tmp = SERVICE_EXE + '.new';
-  fs.writeFileSync(tmp, buf);
+  fs.writeFileSync(tmp, out);
   try { fs.renameSync(tmp, SERVICE_EXE); }
   catch (e) { fs.copyFileSync(tmp, SERVICE_EXE); fs.unlinkSync(tmp); }
   const after = serviceStatus();
