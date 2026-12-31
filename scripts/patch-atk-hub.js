@@ -18,6 +18,11 @@ const USERDATA_DIR = path.join(process.env.APPDATA || '', 'ATK-HUB');
 const CONFIG_PATH = path.join(USERDATA_DIR, 'config.json');
 const MAP_PATH = path.join(USERDATA_DIR, 'game-macro-map.json');
 const SERVICE_EXE = path.join(INSTALL_DIR, 'resources', 'service', 'atk-hub-service.exe');
+const SERVICE_BACKUP = path.join(BACKUP_DIR, 'atk-hub-service.exe.orig');
+const SERVICE_ORIGINAL_PATTERN = Buffer.from('85c00f84930000004c89e9ff15', 'hex');
+const SERVICE_PATCHED_PATTERN = Buffer.from('85c09090909090904c89e9ff15', 'hex');
+const SERVICE_PATCH_OFFSET = 2;
+const SERVICE_PATCH_BYTES = Buffer.from('909090909090', 'hex');
 const LOCAL_HELPER_FILE = path.join(ROOT, 'atk-hub-local-config.js');
 
 const OLD_ANCHOR = 'var e;return!(null===(e=cRa.currentRoute.value)||void 0===e||null===(e=e.fullPath)||void 0===e?void 0:e.includes("/device/"))}';
@@ -38,8 +43,13 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
-const ATK_LITE_VERSION = '1.6.4';
+const ATK_LITE_VERSION = '1.6.5';
 const ATK_LITE_UPD_CHANGELOG = {
+  '1.6.5': {
+    'zh-CN': '1. 修复后台服务在绑定桌面代理进程失败时反复报 AssignProcessToJobObject failed (Win32 error 5) 并导致桌面代理无法启动的问题.\n2. 优化后台服务启动流程,绑定失败时继续启动桌面代理,不再终止进程或循环重试.',
+    'zh-TW': '1. 修復背景服務在綁定桌面代理程序失敗時反覆報 AssignProcessToJobObject failed (Win32 error 5) 並導致桌面代理無法啟動的問題.\n2. 最佳化背景服務啟動流程,綁定失敗時繼續啟動桌面代理,不再終止程序或循環重試.',
+    'en-us': '1. Fixed repeated AssignProcessToJobObject failed (Win32 error 5) errors when the background service failed to bind the desktop agent, which prevented the desktop agent from starting.\n2. Improved the background service startup flow so the desktop agent continues starting when Job binding fails, without terminating the process or retrying in a loop.'
+  },
   '1.6.4': {
     'zh-CN': '1. 修复启动时更新检查残留导致的 app.log 报错.\n2. 优化登录计划任务设置, 支持在电池供电时启动.\n3. 优化 service.log 日志维护, 安装与更新时清理旧日志并自动清理重复报错.',
     'zh-TW': '1. 修復啟動時更新檢查殘留導致的 app.log 報錯.\n2. 優化登入工作排程設定, 支援在電池供電時啟動.\n3. 優化 service.log 日誌維護, 安裝與更新時清理舊日誌並自動清理重複報錯.',
@@ -179,7 +189,7 @@ const UI_EXTRA = [
   ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.4");', 'Ke=we(()=>"ATK-LITE V1.6.4")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.5");', 'Ke=we(()=>"ATK-LITE V1.6.5")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
   ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
   ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
@@ -1184,7 +1194,7 @@ function transformUi(text) {
   if (!out.includes(TASKS_REPLACED)) throw new Error('tasks patch missing');
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
-  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.4")');
+  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.5")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');
@@ -1258,6 +1268,99 @@ function transformUi(text) {
   if (!out.includes(PATCHED_MARK)) throw new Error('patched marker missing');
   if (!out.includes(HOOK_REPLACED)) throw new Error('hook marker missing');
   return out;
+}
+
+function findPattern(buf, pat) {
+  const hits = [];
+  let i = 0;
+  while (i <= buf.length - pat.length) {
+    const j = buf.indexOf(pat, i);
+    if (j < 0) break;
+    hits.push(j);
+    i = j + 1;
+  }
+  return hits;
+}
+
+function serviceStatus() {
+  if (!fs.existsSync(SERVICE_EXE)) return 'missing';
+  const buf = fs.readFileSync(SERVICE_EXE);
+  const orig = findPattern(buf, SERVICE_ORIGINAL_PATTERN).length;
+  const patched = findPattern(buf, SERVICE_PATCHED_PATTERN).length;
+  if (patched === 1 && orig === 0) return 'patched';
+  if (orig === 1 && patched === 0) return 'original';
+  return 'pattern-not-found';
+}
+
+function serviceProcessRunning() {
+  const q = SERVICE_EXE.replace(/'/g, "''");
+  const ps = "$p=Get-Process -Name 'atk-hub-service' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq '" + q + "' }; if($p){'1'}else{'0'}";
+  try {
+    const r = cp.spawnSync('powershell.exe', ['-NoProfile', '-Command', ps], { encoding: 'utf8', timeout: 10000 });
+    return String(r.stdout || '').trim() === '1';
+  } catch { return false; }
+}
+
+function sleepMs(ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {}
+}
+
+function stopServiceForPatch() {
+  if (!serviceProcessRunning()) return false;
+  try { cp.spawnSync(SERVICE_EXE, ['stop'], { encoding: 'utf8', timeout: 10000 }); } catch {}
+  for (let i = 0; i < 20; i++) {
+    if (!serviceProcessRunning()) break;
+    sleepMs(250);
+  }
+  console.log('[service] stopped for file update');
+  return true;
+}
+
+function startServiceAfterPatch() {
+  try {
+    const r = cp.spawnSync(SERVICE_EXE, ['start'], { encoding: 'utf8', timeout: 10000 });
+    console.log('[service] start exit=' + r.status + ' out=' + String(r.stdout || '').trim() + ' err=' + String(r.stderr || '').trim());
+  } catch (e) { console.log('[service] start failed: ' + e.message); }
+}
+
+function patchService() {
+  const st = serviceStatus();
+  console.log('[service] status -> ' + st);
+  if (st === 'missing' || st === 'patched') return true;
+  if (st !== 'original') { console.log('[service] pattern not found'); return false; }
+  if (!fs.existsSync(SERVICE_BACKUP)) {
+    fs.mkdirSync(path.dirname(SERVICE_BACKUP), { recursive: true });
+    fs.copyFileSync(SERVICE_EXE, SERVICE_BACKUP);
+    console.log('[backup] ' + SERVICE_BACKUP);
+  }
+  const stopped = stopServiceForPatch();
+  const buf = fs.readFileSync(SERVICE_EXE);
+  const hits = findPattern(buf, SERVICE_ORIGINAL_PATTERN);
+  if (hits.length !== 1) { console.log('[service] anchor count mismatch: ' + hits.length); return false; }
+  SERVICE_PATCH_BYTES.copy(buf, hits[0] + SERVICE_PATCH_OFFSET);
+  const tmp = SERVICE_EXE + '.new';
+  fs.writeFileSync(tmp, buf);
+  try { fs.renameSync(tmp, SERVICE_EXE); }
+  catch (e) { fs.copyFileSync(tmp, SERVICE_EXE); fs.unlinkSync(tmp); }
+  const after = serviceStatus();
+  console.log('[service] patch verify ' + after);
+  if (stopped) startServiceAfterPatch();
+  return after === 'patched';
+}
+
+function restoreService() {
+  const st = serviceStatus();
+  console.log('[service] status -> ' + st);
+  if (st === 'missing') { console.log('[skip] service exe missing'); return true; }
+  if (!fs.existsSync(SERVICE_BACKUP)) { console.log('[skip] no backup for service'); return false; }
+  if (st === 'original') { console.log('[skip] service already original'); return true; }
+  const stopped = stopServiceForPatch();
+  fs.copyFileSync(SERVICE_BACKUP, SERVICE_EXE);
+  const after = serviceStatus();
+  console.log('[restore] service <- ' + SERVICE_BACKUP + ' verify ' + after);
+  if (stopped) startServiceAfterPatch();
+  return after === 'original';
 }
 
 function backupIfNeeded(c) {
@@ -1505,6 +1608,7 @@ function main() {
   const cs = candidates();
   if (cmd === 'status') {
     for (const c of cs) { const st = statusOf(c); console.log(c.label + ' : ' + JSON.stringify(st)); }
+    console.log('resources/service/atk-hub-service.exe : ' + serviceStatus());
     if (fs.existsSync(CONFIG_PATH)) console.log('config.setting : ' + JSON.stringify(JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8')).setting || {}));
     console.log('game-macro-map : ' + (fs.existsSync(MAP_PATH) ? fs.readFileSync(MAP_PATH, 'utf8').trim() : '(missing)'));
     return;
@@ -1517,6 +1621,8 @@ function main() {
   }
   if (cmd === 'apply') {
     let ok = true;
+    try { ok = patchService() && ok; }
+    catch (e) { console.log('[error] service : ' + e.message); ok = false; }
     for (const c of cs) {
       try { ok = patchOne(c) && ok; }
       catch (e) { console.log('[error] ' + c.label + ' : ' + e.message); ok = false; }
@@ -1525,6 +1631,8 @@ function main() {
     if (!noSettings) applySettings();
     if (!ok) process.exitCode = 3;
   } else {
+    try { restoreService(); }
+    catch (e) { console.log('[error] service : ' + e.message); }
     for (const c of cs) restoreOne(c);
   }
 }
