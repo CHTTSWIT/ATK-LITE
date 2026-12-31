@@ -55,8 +55,13 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
-const ATK_LITE_VERSION = '1.6.6';
+const ATK_LITE_VERSION = '1.6.7';
 const ATK_LITE_UPD_CHANGELOG = {
+  '1.6.7': {
+    'zh-CN': '1. 修复接收器模式电量信息不完整时, 设备恢复机制重复触发并反复输出错误日志的问题.\n2. 修复进入设置页时初始化异常并抛出 Vue TypeError 的问题.',
+    'zh-TW': '1. 修復接收器模式電量資訊不完整時, 裝置恢復機制重複觸發並反覆輸出錯誤日誌的問題.\n2. 修復進入設定頁時初始化異常並拋出 Vue TypeError 的問題.',
+    'en-us': '1. Fixed an issue where the device recovery mechanism repeatedly triggered and logged errors when receiver mode battery information was incomplete.\n2. Fixed an initialization error that threw a Vue TypeError when opening the settings page.'
+  },
   '1.6.6': {
     'zh-CN': '1. 修复后台服务跨用户会话复用旧 Job 对象, 导致 AssignProcessToJobObject failed (Win32 error 5) 且桌面代理无法启动的问题.\n2. 在启动桌面代理前自动重建 Job 对象, 从根源避免跨用户会话绑定失败.',
     'zh-TW': '1. 修復背景服務跨使用者工作階段重複使用舊 Job 物件, 導致 AssignProcessToJobObject failed (Win32 error 5) 且桌面代理程式無法啟動的問題.\n2. 在啟動桌面代理程式前自動重建 Job 物件, 從根源避免跨使用者工作階段繫結失敗.',
@@ -206,7 +211,7 @@ const UI_EXTRA = [
   ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.6");', 'Ke=we(()=>"ATK-LITE V1.6.6")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.7");', 'Ke=we(()=>"ATK-LITE V1.6.7")'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
   ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
   ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
@@ -1211,7 +1216,8 @@ function transformUi(text) {
   if (!out.includes(TASKS_REPLACED)) throw new Error('tasks patch missing');
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
-  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.6")');
+  if (out.includes('le.value[0].selected="always"!==localStorage.getItem("exploration"));')) out = out.split('le.value[0].selected="always"!==localStorage.getItem("exploration"));').join('0);');
+  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.7")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');

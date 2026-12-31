@@ -262,7 +262,7 @@ async function __atlGameLocal(ctx) {
       var d = devs[i];
       try {
         if (!d || !d.deviceInfo) continue;
-        if (d.deviceType === Ho.KEYBOARD && __atlNeedsRecovery(d)) { __atlMarkLocalUnready(d); continue; }
+        if (d.deviceType === Ho.KEYBOARD && __atlNeedsHardRecovery(d)) { __atlMarkLocalUnready(d); continue; }
         if (!d.deviceInfo.isOnline) continue;
         var hid = d.deviceHid;
         if (!hid || hid.isConnected === false) { if (d.deviceType === Ho.KEYBOARD) __atlMarkLocalUnready(d); continue; }
@@ -331,20 +331,29 @@ function __atlIsWirelessKeyboard(d) {
   } catch (e) { return false; }
 }
 
-function __atlNeedsRecovery(d) {
+function __atlRecoveryReason(d) {
   try {
-    if (!d || d.deviceType !== Ho.KEYBOARD) return false;
+    if (!d || d.deviceType !== Ho.KEYBOARD) return '';
     var hid = d.deviceHid;
-    if (!hid) return false;
+    if (!hid) return '';
     var info = d.deviceInfo || {};
-    if (!info.isOnline) return true;
-    if (hid.isConnected === false) return true;
+    if (!info.isOnline) return 'offline';
+    if (hid.isConnected === false) return 'disconnected';
     if (__atlIsWirelessKeyboard(d)) {
       var b = info.batteryInfo || {};
-      if (b.showPercentage !== true) return true;
+      if (b.showPercentage !== true) return 'battery';
     }
-  } catch (e) { return false; }
-  return false;
+  } catch (e) { return ''; }
+  return '';
+}
+
+function __atlNeedsRecovery(d) {
+  return !!__atlRecoveryReason(d);
+}
+
+function __atlNeedsHardRecovery(d) {
+  var reason = __atlRecoveryReason(d);
+  return reason === 'offline' || reason === 'disconnected';
 }
 
 async function __atlRecoverDevice(d, attempt, deep) {
@@ -354,9 +363,10 @@ async function __atlRecoverDevice(d, attempt, deep) {
     var hid = d.deviceHid;
     var store = __atlGetDevStore();
     if (!ep || !hid || !store) return false;
-    if (!__atlNeedsRecovery(d)) return true;
+    var reason = __atlRecoveryReason(d);
+    if (!reason) return true;
     var forced = false;
-    if (hid.isConnected === false && typeof hid.forceOpen === 'function') {
+    if (reason !== 'battery' && hid.isConnected === false && typeof hid.forceOpen === 'function') {
       forced = true;
       await __atlTimeout(hid.forceOpen(), 4500);
       var c0 = __atlFindDevice(store, ep) || d;
@@ -365,7 +375,7 @@ async function __atlRecoverDevice(d, attempt, deep) {
     if (typeof store.refreshDeviceBattery === 'function') await __atlTimeout(store.refreshDeviceBattery(ep), 4500);
     var cur = __atlFindDevice(store, ep) || d;
     if (!__atlNeedsRecovery(cur)) return true;
-    if (!forced && typeof hid.forceOpen === 'function') {
+    if (reason !== 'battery' && !forced && typeof hid.forceOpen === 'function') {
       await __atlTimeout(hid.forceOpen(), 4500);
       cur = __atlFindDevice(store, ep) || d;
       if (!__atlNeedsRecovery(cur)) return true;
@@ -373,7 +383,7 @@ async function __atlRecoverDevice(d, attempt, deep) {
       cur = __atlFindDevice(store, ep) || cur;
       if (!__atlNeedsRecovery(cur)) return true;
     }
-    if (deep && attempt >= 2 && typeof store.setDeviceByDeviceHid === 'function') {
+    if (deep && reason !== 'battery' && attempt >= 2 && typeof store.setDeviceByDeviceHid === 'function') {
       await __atlTimeout(store.setDeviceByDeviceHid(hid), 14000);
       cur = __atlFindDevice(store, ep) || cur;
       if (!__atlNeedsRecovery(cur)) return true;
@@ -438,23 +448,38 @@ async function __atlCheckRecovery(force) {
       var d = kbs[i];
       var ep = d.endpointPath;
       if (!ep) continue;
-      if (!__atlNeedsRecovery(d)) { delete s.ep[ep]; continue; }
+      var reason = __atlRecoveryReason(d);
+      if (!reason) { delete s.ep[ep]; continue; }
       var st = s.ep[ep] || { attempts: 0, nextAt: 0, lastAt: 0 };
-      if (st.attempts >= 8 && Date.now() - st.lastAt < 300000) {
-        minNext = Math.min(minNext, st.lastAt + 300000);
-        continue;
-      }
-      if (!force && Date.now() < st.nextAt) {
-        minNext = Math.min(minNext, st.nextAt);
-        continue;
+      if (reason === 'battery') {
+        if (st.softStop || st.attempts >= 2) {
+          st.softStop = true;
+          st.nextAt = Infinity;
+          s.ep[ep] = st;
+          continue;
+        }
+      } else {
+        if (st.softStop) { st.softStop = false; st.attempts = 0; st.nextAt = 0; }
+        if (st.attempts >= 8 && Date.now() - st.lastAt < 300000) {
+          minNext = Math.min(minNext, st.lastAt + 300000);
+          continue;
+        }
+        if (!force && Date.now() < st.nextAt) {
+          minNext = Math.min(minNext, st.nextAt);
+          continue;
+        }
       }
       st.attempts++;
       st.lastAt = Date.now();
-      var ok = await __atlRecoverDevice(d, st.attempts, true);
+      var ok = await __atlRecoverDevice(d, st.attempts, reason !== 'battery');
       var cur = __atlFindDevice(store, ep) || d;
       if (ok || !__atlNeedsRecovery(cur)) {
         delete s.ep[ep];
         __atlOnDeviceReady();
+      } else if (reason === 'battery') {
+        if (st.attempts >= 2) { st.softStop = true; st.nextAt = Infinity; }
+        else { st.nextAt = Date.now() + 5000; minNext = Math.min(minNext, st.nextAt); }
+        s.ep[ep] = st;
       } else {
         st.nextAt = Date.now() + __atlRecoveryDelay(st.attempts);
         s.ep[ep] = st;
@@ -506,7 +531,7 @@ async function __atlRunKbRetry(ep) {
       try { await __atlTimeout(Vm.scan(), 8000); } catch (e) {}
       cur = __atlFindDevice(store, ep);
     }
-    if (cur && cur.deviceType === Ho.KEYBOARD && __atlNeedsRecovery(cur)) {
+    if (cur && cur.deviceType === Ho.KEYBOARD && __atlNeedsHardRecovery(cur)) {
       var st0 = __atlState.kbRetry[ep];
       await __atlRecoverDevice(cur, (st0 && st0.attempt) || 1, true);
     }
@@ -556,7 +581,7 @@ async function __atlRunLocalRetry(ep) {
   if (st.attempt > 7) { __atlClearLocalRetry(ep); return; }
   try {
     var cur = __atlFindDevice(__atlGetDevStore(), ep);
-    if (cur && cur.deviceType === Ho.KEYBOARD && __atlNeedsRecovery(cur)) await __atlRecoverDevice(cur, st.attempt, true);
+    if (cur && cur.deviceType === Ho.KEYBOARD && __atlNeedsHardRecovery(cur)) await __atlRecoverDevice(cur, st.attempt, true);
     var gm = __atlGetGameStore();
     if (!gm || gm.isOn === false) { __atlClearLocalRetry(ep); return; }
     var current = false;
@@ -650,14 +675,14 @@ function __atlBoot() {
           var d = list[j];
           if (!d || d.deviceType !== Ho.KEYBOARD) continue;
           if (a && !a.has(d.endpointPath)) continue;
-          if (!__atlNeedsRecovery(d)) continue;
+          if (!__atlNeedsHardRecovery(d)) continue;
           var epPrev = d.endpointPath;
           var stPrev = __atlRecoveryState.ep[epPrev];
           if (stPrev && Date.now() < stPrev.nextAt) continue;
           var attPrev = (stPrev && stPrev.attempts ? stPrev.attempts : 0) + 1;
           try { await __atlRecoverDevice(d, attPrev, false); } catch (err) {}
           var cur = __atlFindDevice(this.deviceStore, epPrev);
-          if (cur && !__atlNeedsRecovery(cur)) delete __atlRecoveryState.ep[epPrev];
+          if (cur && !__atlNeedsHardRecovery(cur)) delete __atlRecoveryState.ep[epPrev];
           else {
             var nowPrev = Date.now();
             __atlRecoveryState.ep[epPrev] = { attempts: attPrev, lastAt: nowPrev, nextAt: nowPrev + Math.max(10000, __atlRecoveryDelay(attPrev)) };
