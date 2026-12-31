@@ -55,8 +55,13 @@ const TASKS_REPLACED = 'for(const o of e){const v=o&&o.deviceId?String(o.deviceI
 
 const UI_THEME_STUB_ROUTE = '{path:"/themeset",component:{render:()=>null},name:"Themeset",meta:{titleKey:"themeSet.personalizationTitle"}},';
 const ATK_REPO_URL = 'https://github.com/CHTTSWIT/ATK-LITE';
-const ATK_LITE_VERSION = '1.6.7';
+const ATK_LITE_VERSION = '1.6.8';
 const ATK_LITE_UPD_CHANGELOG = {
+  '1.6.8': {
+    'zh-CN': '1. 修复启动时获取设备版本失败并输出 TypeError 日志的问题.\n2. 修复接收器模式获取接收器版本失败并输出 Method not implemented 日志的问题.\n3. 修复有线与 2.4G 接收器设备同时连接时,应用本地配置报数组越界错误的问题.',
+    'zh-TW': '1. 修復啟動時取得裝置版本失敗並輸出 TypeError 日誌的問題.\n2. 修復接收器模式取得接收器版本失敗並輸出 Method not implemented 日誌的問題.\n3. 修復有線與 2.4G 接收器裝置同時連線時,套用本地設定報陣列越界錯誤的問題.',
+    'en-us': '1. Fixed a TypeError logged when reading the device version at startup.\n2. Fixed a Method not implemented error logged when reading the receiver version in receiver mode.\n3. Fixed an array out-of-bounds error when applying a local profile while wired and 2.4G receiver devices are connected at the same time.'
+  },
   '1.6.7': {
     'zh-CN': '1. 修复接收器模式电量信息不完整时, 设备恢复机制重复触发并反复输出错误日志的问题.\n2. 修复进入设置页时初始化异常并抛出 Vue TypeError 的问题.',
     'zh-TW': '1. 修復接收器模式電量資訊不完整時, 裝置恢復機制重複觸發並反覆輸出錯誤日誌的問題.\n2. 修復進入設定頁時初始化異常並拋出 Vue TypeError 的問題.',
@@ -211,7 +216,9 @@ const UI_EXTRA = [
   ['Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'Z(Gd,{selected:m(O).isV3,onChange:a[9]||(a[9]=e=>m(O).toggle())},null,8,["selected"])])]),_:1},8,["header"]),Z(G7,{id:"DeviceVisibility",header:"设备隐藏管理",blur:""},{default:Ee(()=>[ve("p",{class:"text-[12px] leading-[18px] text-[var(--color-text-hint-60)]"},"这里读取主页上的全部设备。开启开关后，该设备会在主页和「关联游戏/应用」等页面中隐藏，不影响设备连接与自动切换。"),...__atlDList.value.map((e,t)=>ve("div",{key:e.uid,class:"flex justify-between items-center gap-4 mt-[16px]"},[ve("div",{class:"min-w-0"},[ve("div",{class:"setting-label break-all"},j(e.title),1),ve("p",{class:"text-[12px] mt-1 text-[var(--color-text-hint-60)]"},j(e.sub),1)]),Z(Gd,{selected:e.hidden,onChange:t=>window.__atlSetDeviceHidden(e.key,t)},null,8,["selected"])])),...(__atlDList.value.length?[]:[ve("p",{class:"text-[12px] mt-[16px] text-[var(--color-text-hint-60)]"},"当前主页暂无设备")])]),_:1}),n.value?Ne("",!0):(Se(),Fe(G7,{key:0,id:"Notifications",header:m(t)(m(li).notifications),blur:""},{default:Ee(()=>[Z(l9,{items:ce.value,onChangeSelected:Ye},null,8,["items"]),', 'header:"atkLite.deviceHideTitle"'],
   ['p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'p=we(()=>C.enabled?C.demoDevices:r.devices.filter(e=>{if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid??Vm.getDeviceHid(e.endpointPath),a=null==t?void 0:t.device;return!(14139===', 'if(window.__atlIsDeviceHidden(_7e(e)))return!1;const t=e.deviceHid'],
   ['}(c.devices)),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we(()=>{var e;return!C.enabled', '}(c.devices.filter(e=>!window.__atlIsDeviceHidden(_7e(e))))),k=we'],
-    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.7");', 'Ke=we(()=>"ATK-LITE V1.6.7")'],
+    ['Ke=we(()=>t("currentVersion")+": V"+Le.value);', 'Ke=we(()=>"ATK-LITE V1.6.8");', 'Ke=we(()=>"ATK-LITE V1.6.8")'],
+    ['if(r&&s&&"getDongleVersion"in s)try{const{data:e}=await s.getDongleVersion();null!=e&&""!==e&&(l.receiveVersion=e)}catch(c){console.error("获取接收器版本失败:",c)}return l}', 'if(r&&s&&"getDongleVersion"in s)try{const{data:e}=await s.getDongleVersion();null!=e&&""!==e&&(l.receiveVersion=e)}catch(c){}/*atl-dongle-silent*/return l}', '/*atl-dongle-silent*/'],
+    ['try{var f;p=(null===(f=e.getDeviceController())||void 0===f?void 0:f.getVersion)?(await e.getDeviceController().getVersion()).data:1}catch(y){console.error("获取设备版本失败:",y),p=1}', 'try{var f;p=(null===(f=e.getDeviceController())||void 0===f?void 0:f.getVersion)?(await e.getDeviceController().getVersion()).data:1}catch(y){p=1}/*atl-version-silent*/', '/*atl-version-silent*/'],
   ['a[35]||(a[35]=ve("div",{class:"setting-description"},"41373cca-234234-324234-34sdf234dfsdf",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))', 'a[35]||(a[35]=ve("div",{class:"setting-description",style:"display:none"},"",-1))'],
   ['ve("div",G3t,j(m(t)("copyright")),1)', COPYRIGHT_LINK, 'j(m(t)("atkLite.repoLink"))'],
   ['n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px]"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}', 'n3t={key:2,class:"flex justify-between items-center gap-4 mt-[16px] relative"}'],
@@ -485,6 +492,12 @@ const ATK_LITE_I18N = {
   }
 };
 const UI_LEAF_TEXT_PATCHES = {
+  'static/keyboard-info.util-BlwgQkgC.js': [
+    ['getDongleVersion(){throw new Error("Method not implemented.")}', 'async getDongleVersion(){return{data:null,msg:"unsupported",result:!1}}'],
+    ['new ArrayBuffer(this._bufferSize)', 'new ArrayBuffer(Math.max(63,this._bufferSize))'],
+    ['async transferForResult(e){e.raw=await this.transferForResultAsync(e.toUint8Array(),4);', 'async transferForResult(e){if(e.raw){if(e.raw.byteLength!==this._bufferSize){const o=e.raw,n=new DataView(new ArrayBuffer(this._bufferSize)),c=Math.min(o.byteLength,this._bufferSize);for(let l=0;l<c;l++)n.setUint8(l,o.getUint8(l));if(o.byteLength>=4&&o.getUint8(3)===ht.DATA_LEN)n.setUint8(3,this._maxdataLen);e.raw=n}if(e.raw.byteLength>=4&&e.raw.getUint8(3)===ht.DATA_LEN&&this._maxdataLen!==ht.DATA_LEN)e.raw.setUint8(3,this._maxdataLen)}e.raw=await this.transferForResultAsync(e.toUint8Array(),4);'],
+    ['async getVersion(){let e=[];const t=new vt;if(this.isWireless){const i=await this.transferForResult(t.create(this._maxdataLen,0)),a=await this.transferForResult(t.create(38-this._maxdataLen,this._maxdataLen)),n=i.data.buffer.slice(0,this._maxdataLen),o=a.data.buffer.slice(0,this._maxdataLen);e.concat(Array.from(new Uint8Array(n)).concat(Array.from(new Uint8Array(o)))),e=[...Array.from(new Uint8Array(n)),...Array.from(new Uint8Array(o))]}else{const i=await this.transferForResult(t.create(38,0));e=[...Array.from(new Uint8Array(i.data.buffer))]}const i=e[29].toString(16).padStart(2)+e[28].toString(16).padStart(2,"0");return this.result(!0,i)}', 'async getVersion(){try{let e=[];const t=new vt;if(this.isWireless){const i=await this.transferForResult(t.create(this._maxdataLen,0)),a=await this.transferForResult(t.create(38-this._maxdataLen,this._maxdataLen));if(!i||!i.data||!a||!a.data)return this.result(!1,1);const n=i.data.buffer.slice(0,this._maxdataLen),o=a.data.buffer.slice(0,this._maxdataLen);e=[...Array.from(new Uint8Array(n)),...Array.from(new Uint8Array(o))]}else{const i=await this.transferForResult(t.create(38,0));if(!i||!i.data)return this.result(!1,1);e=[...Array.from(new Uint8Array(i.data.buffer))]}if(e.length<=29)return this.result(!1,1);const i=e[29].toString(16).padStart(2)+e[28].toString(16).padStart(2,"0");return this.result(!0,i)}catch(e){return this.result(!1,1)}}']
+  ],
   'static/zh-CN-CJ5obsiw.js': [
     ['default:"默认",exist:"该应用已存在，请删除后再添加"', 'default:"桌面",exist:"该应用已存在，请删除后再添加"'],
     ['aboutAtkHub:"关于ATK HUB"', 'aboutAtkHub:"关于ATK-LITE"']
@@ -1217,7 +1230,7 @@ function transformUi(text) {
   if (out.includes(UI_THEME_STUB_ROUTE)) out = out.split(UI_THEME_STUB_ROUTE).join('');
   if (out.includes(UI_ERRLOG_OLD) && !out.includes('ve("div",W3t,[])')) out = out.split(UI_ERRLOG_OLD).join('ve("div",W3t,[])');
   if (out.includes('le.value[0].selected="always"!==localStorage.getItem("exploration"));')) out = out.split('le.value[0].selected="always"!==localStorage.getItem("exploration"));').join('0);');
-  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.7")');
+  out = out.replace(/Ke=we\(\(\)=>"ATK-LITE(?: V?\d+(?:\.\d+)*| Beta \d+(?:\.\d+)*)?"\)/g, 'Ke=we(()=>"ATK-LITE V1.6.8")');
   if (out.includes(COPYRIGHT_LINK_V1)) out = out.split(COPYRIGHT_LINK_V1).join(COPYRIGHT_LINK);
   if (out.includes('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)')) out = out.split('ve("div",G3t,j("https://github.com/CHTTSWIT/ATK-LITE"),1)').join(COPYRIGHT_LINK);
   if (out.includes('}},j(m(t)("atkLite.repoLink")),1)],1)')) out = out.split('}},j(m(t)("atkLite.repoLink")),1)],1)').join('}},j(m(t)("atkLite.repoLink")),1)])');
